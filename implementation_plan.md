@@ -174,7 +174,7 @@ graph LR
 
 ---
 
-### Tahap 8: Dashboard Eksekutif, Audit Trail, Pengujian & Persiapan Go-Live
+### Tahap 8: Dashboard Eksekutif, Audit Trail, Pengujian & Persiapan Go-Live `[SELESAI & TERUJI]`
 *Tujuan: Mempersiapkan aplikasi untuk siap pakai di tingkat manajemen RSUD, menjamin kualitas, dan siap diluncurkan.*
 
 * **8.1 Dashboard Eksekutif**:

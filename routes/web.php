@@ -22,9 +22,7 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('dashboard');
     });
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     // Profile & Notifications Settings
     Route::prefix('profile')->name('profile.')->group(function () {
@@ -106,12 +104,13 @@ Route::middleware('auth')->group(function () {
 
     // System Logs & Settings (Admin TI)
     Route::prefix('logs')->name('logs.')->group(function () {
-        Route::get('/activity', function () { return view('dashboard'); })->name('activity');
+        Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity');
         Route::get('/notifications', [\App\Http\Controllers\NotificationLogController::class, 'index'])->name('notifications');
         Route::post('/notifications/{notification}/resend', [\App\Http\Controllers\NotificationLogController::class, 'resend'])->name('notifications.resend');
     });
 
     Route::prefix('settings')->name('settings.')->group(function () {
-        Route::get('/', function () { return view('dashboard'); })->name('index');
+        Route::get('/', [\App\Http\Controllers\SettingController::class, 'index'])->name('index');
+        Route::put('/', [\App\Http\Controllers\SettingController::class, 'update'])->name('update');
     });
 });

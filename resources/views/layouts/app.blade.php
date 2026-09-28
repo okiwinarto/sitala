@@ -188,14 +188,32 @@
                 <!-- Right Header: Notif & Profile -->
                 <div class="flex items-center gap-3">
                     <!-- Notification Bell with Dropdown -->
-                    <div class="relative" x-data="{ notifOpen: false }">
-                        <button @click="notifOpen = !notifOpen" 
+                    <div class="relative" 
+                         x-data="{ 
+                            notifOpen: false, 
+                            unreadCount: 0, 
+                            notifications: [],
+                            async fetchNotifs() {
+                                try {
+                                    const res = await fetch('{{ route('notifications.unread') }}');
+                                    if (res.ok) {
+                                        const data = await res.json();
+                                        this.unreadCount = data.unread_count || 0;
+                                        this.notifications = data.notifications || [];
+                                    }
+                                } catch(e) {}
+                            }
+                         }"
+                         x-init="fetchNotifs()">
+                        <button @click="notifOpen = !notifOpen; if(notifOpen) fetchNotifs();" 
                                 class="relative p-2.5 text-slate-500 hover:text-teal-700 hover:bg-slate-100 rounded-xl transition-colors focus:outline-hidden">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
                             </svg>
-                            <!-- Notification Pulse Indicator -->
-                            <span class="absolute top-2 right-2 w-2.5 h-2.5 bg-teal-500 rounded-full ring-2 ring-white"></span>
+                            <!-- Notification Pulse / Counter Badge -->
+                            <template x-if="unreadCount > 0">
+                                <span class="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white" x-text="unreadCount > 99 ? '99+' : unreadCount"></span>
+                            </template>
                         </button>
 
                         <!-- Notification Dropdown Panel -->
@@ -204,11 +222,36 @@
                              @click.outside="notifOpen = false" 
                              class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 py-3 z-50">
                             <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                                <span class="font-bold text-sm text-slate-800">Notifikasi Terkini</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-slate-800">Notifikasi</span>
+                                    <template x-if="unreadCount > 0">
+                                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold" x-text="unreadCount + ' Baru'"></span>
+                                    </template>
+                                </div>
                                 <a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-800">Lihat Semua</a>
                             </div>
                             <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 p-2">
-                                <div class="p-3 text-xs text-slate-500 text-center">Tidak ada notifikasi belum dibaca.</div>
+                                <template x-if="notifications.length === 0">
+                                    <div class="p-4 text-xs text-slate-500 text-center">Tidak ada notifikasi saat ini.</div>
+                                </template>
+                                <template x-for="item in notifications" :key="item.id">
+                                    <a :href="'/notifications/' + item.id + '/read'" class="block p-3 rounded-xl hover:bg-slate-50 transition-colors" :class="!item.read_at ? 'bg-teal-50/40' : ''">
+                                        <div class="flex items-start gap-2.5">
+                                            <div class="w-2 h-2 mt-1.5 rounded-full shrink-0" :class="!item.read_at ? 'bg-teal-600' : 'bg-transparent'"></div>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-xs font-semibold text-slate-800 truncate" x-text="item.subject"></p>
+                                                <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5" x-text="item.message"></p>
+                                                <span class="text-[10px] text-slate-400 mt-1 block" x-text="item.agreement ? item.agreement.title : 'Sistem SI TALA'"></span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </template>
+                            </div>
+                            <div class="px-3 pt-2 border-t border-slate-100 text-center">
+                                <form action="{{ route('notifications.read-all') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-xs text-slate-500 hover:text-teal-700 font-medium">Tandai Semua Sudah Dibaca</button>
+                                </form>
                             </div>
                         </div>
                     </div>

@@ -96,15 +96,22 @@ Route::middleware('auth')->group(function () {
         Route::post('/{agreement}/comments', [\App\Http\Controllers\AgreementProcessController::class, 'storeComment'])->name('comments.store');
     });
 
-    // System Logs & Settings Stubs
+    // In-App Notifications (Tahap 7)
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('index');
+        Route::get('/unread-feed', [\App\Http\Controllers\NotificationController::class, 'getUnread'])->name('unread');
+        Route::post('/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('read-all');
+        Route::match(['get', 'post'], '/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('read');
+    });
+
+    // System Logs & Settings (Admin TI)
     Route::prefix('logs')->name('logs.')->group(function () {
         Route::get('/activity', function () { return view('dashboard'); })->name('activity');
-        Route::get('/notifications', function () { return view('dashboard'); })->name('notifications');
+        Route::get('/notifications', [\App\Http\Controllers\NotificationLogController::class, 'index'])->name('notifications');
+        Route::post('/notifications/{notification}/resend', [\App\Http\Controllers\NotificationLogController::class, 'resend'])->name('notifications.resend');
     });
 
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/', function () { return view('dashboard'); })->name('index');
     });
-
-    Route::get('/notifications', function () { return view('dashboard'); })->name('notifications.index');
 });

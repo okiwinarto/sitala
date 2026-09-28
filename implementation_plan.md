@@ -151,7 +151,7 @@ graph LR
 
 ---
 
-### Tahap 7: Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi
+### Tahap 7: Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi `[SELESAI & TERUJI]`
 *Tujuan: Memastikan tidak ada kerja sama yang kedaluwarsa tanpa terdeteksi dan tidak ada proses yang macet.*
 
 * **7.1 Arsitektur Notifikasi Berbasis Adapter**:

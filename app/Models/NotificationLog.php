@@ -20,10 +20,12 @@ class NotificationLog extends Model
         'status',
         'error_message',
         'sent_at',
+        'read_at',
     ];
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'read_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -44,5 +46,15 @@ class NotificationLog extends Model
     public function scopeFailed($query)
     {
         return $query->where('status', 'failed');
+    }
+
+    public function scopeInternal($query)
+    {
+        return $query->where('channel', 'internal');
+    }
+
+    public function scopeUnread($query)
+    {
+        return $query->whereNull('read_at');
     }
 }

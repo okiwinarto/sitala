@@ -25,8 +25,8 @@ graph LR
 | **Tahap 3** | Autentikasi, Hak Akses (RBAC), Profil & Manajemen Master Data | Login, manajemen user, unit pengusung, mitra, master template persyaratan | ✅ Selesai |
 | **Tahap 4** | Siklus Proses 6 Tahap MoU & Engine Validasi *Gate* | Alur Tahap 1 s/d 5, form TTD, Kanban & Tabel, rollback dengan alasan | ✅ Selesai |
 | **Tahap 5** | Manajemen Berkas Aman & In-App PDF Document Viewer | Storage privat, otorisasi unduhan, peninjau PDF instan di browser | ✅ Selesai |
-| **Tahap 6** | Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Excel | Monitoring masa berlaku, perpanjangan, modul unggah spreadsheet data lama | ⏳ Siap Dikerjakan |
-| **Tahap 7** | Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi | Scheduler harian, 4 kanal (Web, Email, WA, Telegram), eskalasi & digest | Menunggu |
+| **Tahap 6** | Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Excel | Monitoring masa berlaku, perpanjangan, modul unggah spreadsheet data lama | ✅ Selesai |
+| **Tahap 7** | Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi | Scheduler harian, 4 kanal (Web, Email, WA, Telegram), eskalasi & digest | ⏳ Siap Dikerjakan |
 | **Tahap 8** | Dashboard Eksekutif, Audit Trail, Pengujian & Persiapan Go-Live | Dashboard KPI, log audit, automated testing, optimasi & dokumentasi rilis | Menunggu |
 
 ---
@@ -130,7 +130,7 @@ graph LR
 
 ---
 
-### Tahap 6: Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Massal Excel
+### Tahap 6: Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Massal Excel `[SELESAI & TERUJI]`
 *Tujuan: Memantau MoU yang sedang berjalan, menangani kasus hukum khusus, dan mempermudah migrasi ratusan data lama.*
 
 * **6.1 Halaman Pemantauan MoU Aktif**:

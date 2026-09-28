@@ -70,7 +70,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [\App\Http\Controllers\AgreementProcessController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\AgreementProcessController::class, 'store'])->name('store');
         Route::get('/check-duplicate', [\App\Http\Controllers\AgreementProcessController::class, 'checkDuplicate'])->name('check-duplicate');
+
+        // Active Agreements Monitoring & Bulk Import (Tahap 6) - Must be before /{agreement}
+        Route::get('/active', [\App\Http\Controllers\AgreementActiveController::class, 'index'])->name('active');
+        Route::get('/import/spreadsheet', [\App\Http\Controllers\AgreementActiveController::class, 'importForm'])->name('import.form');
+        Route::get('/import/spreadsheet/template', [\App\Http\Controllers\AgreementActiveController::class, 'downloadTemplate'])->name('import.template');
+        Route::post('/import/spreadsheet', [\App\Http\Controllers\AgreementActiveController::class, 'importProcess'])->name('import.process');
+
         Route::get('/{agreement}', [\App\Http\Controllers\AgreementProcessController::class, 'show'])->name('show');
+        Route::post('/{agreement}/renew', [\App\Http\Controllers\AgreementActiveController::class, 'renew'])->name('renew');
         Route::post('/{agreement}/advance', [\App\Http\Controllers\AgreementProcessController::class, 'advance'])->name('advance');
         Route::post('/{agreement}/rollback', [\App\Http\Controllers\AgreementProcessController::class, 'rollback'])->name('rollback');
         Route::post('/{agreement}/complete', [\App\Http\Controllers\AgreementProcessController::class, 'complete'])->name('complete');
@@ -86,8 +94,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{agreement}/documents/{document}', [\App\Http\Controllers\AgreementDocumentController::class, 'destroy'])->name('documents.destroy');
 
         Route::post('/{agreement}/comments', [\App\Http\Controllers\AgreementProcessController::class, 'storeComment'])->name('comments.store');
-
-        Route::get('/active', function () { return view('dashboard'); })->name('active');
     });
 
     // System Logs & Settings Stubs

@@ -443,10 +443,31 @@
                         @elseif($agreement->stage === '5')
                             <!-- Stage 5: Selesaikan Tanda Tangan -->
                             <button @click="completeModalOpen = true" 
-                                    class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors">
+                                     class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 <span>Input Penyelesaian Tanda Tangan</span>
                             </button>
+                        @elseif($agreement->stage === '6' || in_array($agreement->status, ['aktif', 'kedaluwarsa']))
+                            <!-- Stage 6: Selesai / Aktif -> Perpanjangan -->
+                            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-xs space-y-1">
+                                <p class="font-bold text-emerald-950 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>MoU Resmi Aktif & Berjalan</span>
+                                </p>
+                                <p class="text-[11px] text-emerald-700">Dokumen telah sah berkekuatan hukum. Sistem otomatis memantau masa berlaku dan notifikasi.</p>
+                            </div>
+
+                            @can('create', App\Models\Agreement::class)
+                                <form method="POST" action="{{ route('agreements.renew', $agreement) }}"
+                                      onsubmit="return confirm('Ajukan proses perpanjangan kerja sama untuk MoU ini? Sistem akan membuat draf kerja sama baru yang tertaut dan langsung memulai di Tahap 2.')">
+                                    @csrf
+                                    <button type="submit" 
+                                            class="w-full py-3 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                        <span>Ajukan Perpanjangan Kerja Sama</span>
+                                    </button>
+                                </form>
+                            @endcan
                         @endif
 
                         <!-- Rollback Button (Tahap 2..5) -->

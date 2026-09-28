@@ -388,4 +388,65 @@ class AgreementStageService
             return $agreement;
         });
     }
+
+    /**
+     * Mengajukan Perpanjangan MoU (Renewal Link)
+     * Mengaitkan renewal_of_id dan langsung memulai di Tahap 2 (Pengumpulan Persyaratan).
+     */
+    public static function createRenewalAgreement(Agreement $original, User $creator, array $customData = []): Agreement
+    {
+        return DB::transaction(function () use ($original, $creator, $customData) {
+            $refNo = self::generateReferenceNo();
+            $title = $customData['title'] ?? ('Perpanjangan: ' . $original->title);
+
+            $renewal = Agreement::create([
+                'reference_no' => $refNo,
+                'title' => $title,
+                'partner_id' => $original->partner_id,
+                'department_id' => $original->department_id,
+                'category' => $original->category,
+                'scope' => $customData['scope'] ?? $original->scope,
+                'planned_duration_months' => $customData['planned_duration_months'] ?? ($original->planned_duration_months ?: 24),
+                'renewal_of_id' => $original->id,
+                'stage' => '2', // Mulai langsung di Tahap 2 (Pengumpulan Persyaratan)
+                'status' => 'proses',
+                'stage_entered_at' => now(),
+                'created_by_id' => $creator->id,
+                'accreditation_tag' => $original->accreditation_tag,
+            ]);
+
+            AgreementStageLog::create([
+                'agreement_id' => $renewal->id,
+                'from_stage' => '0',
+                'to_stage' => '2',
+                'action' => 'lanjut',
+                'actor_id' => $creator->id,
+                'notes' => "Pengajuan perpanjangan resmi dari MoU sebelumnya: {$original->reference_no}" . ($original->official_no ? " (No. Resmi: {$original->official_no})" : ''),
+                'created_at' => now(),
+            ]);
+
+            // Generate checklist persyaratan dari template
+            $partner = $renewal->partner;
+            if ($partner) {
+                $templates = RequirementTemplate::forCategory($partner->category)->get();
+                foreach ($templates as $tmpl) {
+                    AgreementRequirement::create([
+                        'agreement_id' => $renewal->id,
+                        'title' => $tmpl->document_name,
+                        'is_mandatory' => $tmpl->is_mandatory,
+                        'is_fulfilled' => false,
+                        'notes' => $tmpl->description,
+                    ]);
+                }
+            }
+
+            ActivityLog::log('agreement.renewal_initiated', $renewal, [
+                'original_id' => $original->id,
+                'original_ref' => $original->reference_no,
+                'new_ref' => $renewal->reference_no,
+            ], $creator);
+
+            return $renewal;
+        });
+    }
 }

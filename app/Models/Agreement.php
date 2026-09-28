@@ -182,6 +182,38 @@ class Agreement extends Model
         return ['key' => 'aman', 'label' => 'Aktif (' . $days . ' hari lagi)', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'];
     }
 
+    public function validityProgressPercent(): float
+    {
+        if (!$this->start_date || !$this->end_date) {
+            return 0.0;
+        }
+
+        $start = $this->start_date->copy()->startOfDay();
+        $end = $this->end_date->copy()->startOfDay();
+        $today = Carbon::today();
+
+        if ($today->lt($start)) {
+            return 0.0;
+        }
+
+        if ($today->gte($end)) {
+            return 100.0;
+        }
+
+        $totalDays = max(1, $start->diffInDays($end));
+        $elapsedDays = $start->diffInDays($today);
+
+        return round(min(100.0, ($elapsedDays / $totalDays) * 100), 1);
+    }
+
+    public function noticePeriodDate(): ?Carbon
+    {
+        if (!$this->is_auto_renewal || !$this->end_date || !$this->notice_period_days) {
+            return null;
+        }
+        return $this->end_date->copy()->subDays((int) $this->notice_period_days);
+    }
+
     // Scopes
     public function scopeInProcess($query)
     {
@@ -196,6 +228,11 @@ class Agreement extends Model
     public function scopeExpired($query)
     {
         return $query->where('status', 'kedaluwarsa');
+    }
+
+    public function scopeCancelled($query)
+    {
+        return $query->where('status', 'batal');
     }
 
     public function scopeExpiringSoon($query, int $days = 90)

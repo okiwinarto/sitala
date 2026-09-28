@@ -1,0 +1,387 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ActivityLog;
+use App\Models\Agreement;
+use App\Models\AgreementStageLog;
+use App\Models\Department;
+use App\Models\Partner;
+use App\Models\User;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class AgreementImportService
+{
+    /**
+     * Header standar kolom spreadsheet impor data MoU eksisting.
+     */
+    public static function headers(): array
+    {
+        return [
+            'no' => 'No',
+            'partner_name' => 'Nama Mitra',
+            'partner_category' => 'Kategori Mitra',
+            'department_code' => 'Kode Unit Pengusung',
+            'title' => 'Judul Kerja Sama',
+            'official_no' => 'Nomor Resmi MoU',
+            'start_date' => 'Tanggal Mulai (YYYY-MM-DD)',
+            'end_date' => 'Tanggal Berakhir (YYYY-MM-DD)',
+            'planned_duration_months' => 'Durasi (Bulan)',
+            'is_auto_renewal' => 'Auto Renewal (YA/TIDAK)',
+            'notice_period_days' => 'Masa Sanggah Hari',
+            'scope' => 'Ruang Lingkup Ringkas',
+        ];
+    }
+
+    /**
+     * Unduh Template Excel (.xlsx) dengan tata letak resmi dan petunjuk pengisian.
+     */
+    public static function downloadExcelTemplate(): StreamedResponse
+    {
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Template Impor MoU');
+
+        $headers = array_values(self::headers());
+        $colLetter = 'A';
+        foreach ($headers as $h) {
+            $sheet->setCellValue($colLetter . '1', $h);
+            $colLetter++;
+        }
+
+        // Baris Contoh 1
+        $exampleRow = [
+            1,
+            'Fakultas Kedokteran Universitas Swadaya Gunung Jati',
+            'pendidikan',
+            'DIKLAT',
+            'Kerja Sama Penyelenggaraan Stase Kepaniteraan Klinik Mahasiswa Kedokteran',
+            '045/MoU/RSUD-UGJ/2024',
+            '2024-01-01',
+            '2026-01-01',
+            24,
+            'YA',
+            30,
+            'Stase kepaniteraan klinik dokter muda Fakultas Kedokteran di RSUD Sidawangi',
+        ];
+
+        $colLetter = 'A';
+        foreach ($exampleRow as $val) {
+            $sheet->setCellValue($colLetter . '2', $val);
+            $colLetter++;
+        }
+
+        // Baris Contoh 2
+        $exampleRow2 = [
+            2,
+            'PT Kimia Farma Trading & Distribution',
+            'vendor',
+            'FARMASI',
+            'Pengadaan Perbekalan Farmasi dan Bahan Medis Habis Pakai (BMHP) 2025',
+            '118/PKS/RSUD-KF/2025',
+            '2025-03-01',
+            '2026-02-28',
+            12,
+            'TIDAK',
+            30,
+            'Suplai obat-obatan dan logistik BMHP farmasi RSUD Sidawangi',
+        ];
+
+        $colLetter = 'A';
+        foreach ($exampleRow2 as $val) {
+            $sheet->setCellValue($colLetter . '3', $val);
+            $colLetter++;
+        }
+
+        // Styling Header (Teal RSUD Sidawangi)
+        $lastCol = chr(ord('A') + count($headers) - 1);
+        $headerRange = "A1:{$lastCol}1";
+
+        $sheet->getStyle($headerRange)->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'color' => ['rgb' => 'FFFFFF'],
+                'size' => 11,
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '0F766E'], // Teal 700
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+        ]);
+
+        $sheet->getRowDimension(1)->setRowHeight(28);
+
+        // Auto width
+        for ($col = 'A'; $col <= $lastCol; $col++) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 'Template_Impor_MoU_RSUD_Sidawangi.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Parse berkas yang diunggah (Excel atau CSV) dan validasi setiap barisnya.
+     */
+    public static function parseAndValidate(UploadedFile $file): array
+    {
+        $extension = strtolower($file->getClientOriginalExtension());
+        $rows = [];
+
+        if (in_array($extension, ['xlsx', 'xls'])) {
+            $spreadsheet = IOFactory::load($file->getRealPath());
+            $sheet = $spreadsheet->getActiveSheet();
+            $data = $sheet->toArray(null, true, true, false);
+
+            if (count($data) <= 1) {
+                throw new Exception('File Excel kosong atau hanya berisi baris header.');
+            }
+
+            // Hapus baris header
+            array_shift($data);
+            $rows = $data;
+        } elseif ($extension === 'csv' || $extension === 'txt') {
+            $handle = fopen($file->getRealPath(), 'r');
+            if ($handle === false) {
+                throw new Exception('Gagal membaca berkas CSV.');
+            }
+
+            $firstLine = true;
+            while (($data = fgetcsv($handle, 4096, ',')) !== false) {
+                // Tangani delimiter koma atau titik koma
+                if (count($data) === 1 && str_contains($data[0], ';')) {
+                    $data = explode(';', $data[0]);
+                }
+
+                if ($firstLine) {
+                    $firstLine = false;
+                    continue; // Skip header
+                }
+
+                if (empty(array_filter($data))) {
+                    continue;
+                }
+
+                $rows[] = $data;
+            }
+            fclose($handle);
+        } else {
+            throw new Exception('Format berkas tidak didukung. Harap unggah berkas .xlsx, .xls, atau .csv.');
+        }
+
+        $validRows = [];
+        $invalidRows = [];
+
+        foreach ($rows as $index => $row) {
+            $rowNum = $index + 2; // Mengingat baris 1 adalah header
+
+            // Bersihkan whitespace
+            $cleanRow = array_map(function ($val) {
+                return is_string($val) ? trim($val) : $val;
+            }, $row);
+
+            $partnerName = $cleanRow[1] ?? null;
+            $partnerCat = strtolower($cleanRow[2] ?? 'umum');
+            $deptCode = $cleanRow[3] ?? null;
+            $title = $cleanRow[4] ?? null;
+            $officialNo = $cleanRow[5] ?? null;
+            $startDateRaw = $cleanRow[6] ?? null;
+            $endDateRaw = $cleanRow[7] ?? null;
+            $duration = (int) ($cleanRow[8] ?? 12);
+            $autoRenewalRaw = strtoupper($cleanRow[9] ?? 'TIDAK');
+            $noticePeriod = (int) ($cleanRow[10] ?? 30);
+            $scope = $cleanRow[11] ?? null;
+
+            // Validasi Field Wajib
+            $errors = [];
+            if (empty($partnerName)) {
+                $errors[] = 'Nama Mitra tidak boleh kosong.';
+            }
+            if (empty($deptCode)) {
+                $errors[] = 'Kode Unit Pengusung tidak boleh kosong.';
+            }
+            if (empty($title)) {
+                $errors[] = 'Judul Kerja Sama tidak boleh kosong.';
+            }
+            if (empty($officialNo)) {
+                $errors[] = 'Nomor Resmi MoU tidak boleh kosong.';
+            }
+
+            // Validasi Tanggal
+            $startDate = null;
+            $endDate = null;
+
+            try {
+                if ($startDateRaw) {
+                    $startDate = Carbon::parse($startDateRaw);
+                } else {
+                    $errors[] = 'Tanggal Mulai wajib diisi.';
+                }
+            } catch (Exception $e) {
+                $errors[] = "Format Tanggal Mulai '{$startDateRaw}' tidak valid.";
+            }
+
+            try {
+                if ($endDateRaw) {
+                    $endDate = Carbon::parse($endDateRaw);
+                } else {
+                    $errors[] = 'Tanggal Berakhir wajib diisi.';
+                }
+            } catch (Exception $e) {
+                $errors[] = "Format Tanggal Berakhir '{$endDateRaw}' tidak valid.";
+            }
+
+            if ($startDate && $endDate && $endDate->lt($startDate)) {
+                $errors[] = 'Tanggal Berakhir harus sama atau setelah Tanggal Mulai.';
+            }
+
+            $isAutoRenewal = in_array($autoRenewalRaw, ['YA', 'YES', 'TRUE', '1']);
+
+            if (!empty($errors)) {
+                $invalidRows[] = [
+                    'row' => $rowNum,
+                    'title' => $title ?: '(Tanpa Judul)',
+                    'partner' => $partnerName ?: '(Tanpa Mitra)',
+                    'errors' => $errors,
+                ];
+            } else {
+                $validRows[] = [
+                    'row' => $rowNum,
+                    'partner_name' => $partnerName,
+                    'partner_category' => $partnerCat ?: 'umum',
+                    'department_code' => $deptCode,
+                    'title' => $title,
+                    'official_no' => $officialNo,
+                    'start_date' => $startDate->toDateString(),
+                    'end_date' => $endDate->toDateString(),
+                    'planned_duration_months' => $duration ?: 12,
+                    'is_auto_renewal' => $isAutoRenewal,
+                    'notice_period_days' => $noticePeriod ?: 30,
+                    'scope' => $scope ?: 'Ruang lingkup kerja sama operasional RSUD Sidawangi.',
+                ];
+            }
+        }
+
+        return [
+            'total' => count($rows),
+            'valid_count' => count($validRows),
+            'invalid_count' => count($invalidRows),
+            'valid_rows' => $validRows,
+            'invalid_rows' => $invalidRows,
+        ];
+    }
+
+    /**
+     * Eksekusi penyimpanan massal (*batch insert*) ke basis data.
+     */
+    public static function executeBatchImport(array $validRows, User $actor): int
+    {
+        return DB::transaction(function () use ($validRows, $actor) {
+            $importedCount = 0;
+            $departments = Department::all()->keyBy(fn ($d) => strtoupper($d->code));
+            $partners = Partner::all()->keyBy(fn ($p) => strtolower($p->name));
+
+            foreach ($validRows as $row) {
+                // 1. Cari atau buat Mitra
+                $normalizedPartnerName = strtolower($row['partner_name']);
+                if (isset($partners[$normalizedPartnerName])) {
+                    $partner = $partners[$normalizedPartnerName];
+                } else {
+                    $partner = Partner::create([
+                        'name' => $row['partner_name'],
+                        'category' => in_array($row['partner_category'], ['pendidikan', 'faskes', 'vendor', 'pemerintahan', 'umum']) ? $row['partner_category'] : 'umum',
+                        'is_active' => true,
+                    ]);
+                    $partners[$normalizedPartnerName] = $partner;
+                }
+
+                // 2. Cocokkan Departemen
+                $deptCodeUpper = strtoupper($row['department_code']);
+                if (isset($departments[$deptCodeUpper])) {
+                    $deptId = $departments[$deptCodeUpper]->id;
+                } else {
+                    // Cari berdasarkan kecocokan nama atau buat fallback
+                    $matchedDept = Department::where('name', 'LIKE', "%{$row['department_code']}%")->first();
+                    if ($matchedDept) {
+                        $deptId = $matchedDept->id;
+                    } else {
+                        $newDept = Department::create([
+                            'name' => 'Unit ' . $row['department_code'],
+                            'code' => substr($deptCodeUpper, 0, 10),
+                            'is_active' => true,
+                        ]);
+                        $departments[$deptCodeUpper] = $newDept;
+                        $deptId = $newDept->id;
+                    }
+                }
+
+                // 3. Tentukan status awal berdasarkan tanggal akhir
+                $endDate = Carbon::parse($row['end_date']);
+                $today = Carbon::today();
+                $status = $endDate->lt($today) ? 'kedaluwarsa' : 'aktif';
+
+                // 4. Generate reference no unik
+                $refNo = AgreementStageService::generateReferenceNo();
+
+                // 5. Simpan Agreement
+                $agreement = Agreement::create([
+                    'reference_no' => $refNo,
+                    'official_no' => $row['official_no'],
+                    'title' => $row['title'],
+                    'partner_id' => $partner->id,
+                    'department_id' => $deptId,
+                    'category' => ucfirst($row['partner_category']),
+                    'scope' => $row['scope'],
+                    'stage' => '6', // Selesai / Aktif
+                    'status' => $status,
+                    'start_date' => $row['start_date'],
+                    'end_date' => $row['end_date'],
+                    'signed_date' => $row['start_date'],
+                    'planned_duration_months' => $row['planned_duration_months'],
+                    'is_auto_renewal' => (bool) $row['is_auto_renewal'],
+                    'notice_period_days' => $row['notice_period_days'],
+                    'stage_entered_at' => now(),
+                    'created_by_id' => $actor->id,
+                ]);
+
+                // 6. Buat Stage Log Migrasi
+                AgreementStageLog::create([
+                    'agreement_id' => $agreement->id,
+                    'from_stage' => '0',
+                    'to_stage' => '6',
+                    'action' => 'selesai',
+                    'actor_id' => $actor->id,
+                    'notes' => "Data migrasi historis MoU diimpor dari file spreadsheet oleh {$actor->name}.",
+                    'created_at' => now(),
+                ]);
+
+                $importedCount++;
+            }
+
+            ActivityLog::log('agreement.bulk_imported', null, [
+                'count' => $importedCount,
+                'imported_by' => $actor->name,
+            ], $actor);
+
+            return $importedCount;
+        });
+    }
+}

@@ -2,26 +2,36 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
     /**
-     * Test the root URL redirects to dashboard.
+     * Test unauthenticated users are redirected to login.
      */
-    public function test_the_root_redirects_to_dashboard(): void
+    public function test_unauthenticated_users_are_redirected_to_login(): void
     {
         $response = $this->get('/');
+        $response->assertRedirect('/login');
 
-        $response->assertRedirect('/dashboard');
+        $dashboardResponse = $this->get('/dashboard');
+        $dashboardResponse->assertRedirect('/login');
     }
 
     /**
-     * Test the dashboard returns a successful response.
+     * Test authenticated users can access the dashboard.
      */
-    public function test_the_dashboard_returns_a_successful_response(): void
+    public function test_authenticated_user_can_access_dashboard(): void
     {
-        $response = $this->get('/dashboard');
+        $user = User::first();
+
+        $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertStatus(200);
         $response->assertSee('SI TALA');

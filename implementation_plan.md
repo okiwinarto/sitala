@@ -18,16 +18,16 @@ graph LR
     T7 --> T8[Tahap 8:<br>Dashboard & UAT]
 ```
 
-| Tahap | Fokus Utama | Estimasi Keluaran |
-| :---: | :--- | :--- |
-| **Tahap 1** | Inisialisasi Proyek, Konfigurasi Lingkungan & Desain Sistem UI | Proyek Laravel 11/12 aktif, layout Blade, Tailwind CSS, Alpine.js, Git |
-| **Tahap 2** | Skema Basis Data, Model Eloquent & Seeder Komprehensif | Seluruh tabel migrasi, relasi model, data master awal (RSUD Sidawangi) |
-| **Tahap 3** | Autentikasi, Hak Akses (RBAC), Profil & Manajemen Master Data | Login, manajemen user, unit pengusung, mitra, master template persyaratan |
-| **Tahap 4** | Siklus Proses 6 Tahap MoU & Engine Validasi *Gate* | Alur Tahap 1 s/d 5, form TTD, Kanban & Tabel, rollback dengan alasan |
-| **Tahap 5** | Manajemen Berkas Aman & In-App PDF Document Viewer | Storage privat, otorisasi unduhan, peninjau PDF instan di browser |
-| **Tahap 6** | Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Excel | Monitoring masa berlaku, perpanjangan, modul unggah spreadsheet data lama |
-| **Tahap 7** | Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi | Scheduler harian, 4 kanal (Web, Email, WA, Telegram), eskalasi & digest |
-| **Tahap 8** | Dashboard Eksekutif, Audit Trail, Pengujian & Persiapan Go-Live | Dashboard KPI, log audit, automated testing, optimasi & dokumentasi rilis |
+| Tahap | Fokus Utama | Estimasi Keluaran | Status |
+| :---: | :--- | :--- | :---: |
+| **Tahap 1** | Inisialisasi Proyek, Konfigurasi Lingkungan & Desain Sistem UI | Proyek Laravel 11/12 aktif, layout Blade, Tailwind CSS, Alpine.js, Git | ✅ Selesai |
+| **Tahap 2** | Skema Basis Data, Model Eloquent & Seeder Komprehensif | Seluruh tabel migrasi, relasi model, data master awal (RSUD Sidawangi) | ✅ Selesai |
+| **Tahap 3** | Autentikasi, Hak Akses (RBAC), Profil & Manajemen Master Data | Login, manajemen user, unit pengusung, mitra, master template persyaratan | ✅ Selesai |
+| **Tahap 4** | Siklus Proses 6 Tahap MoU & Engine Validasi *Gate* | Alur Tahap 1 s/d 5, form TTD, Kanban & Tabel, rollback dengan alasan | ✅ Selesai |
+| **Tahap 5** | Manajemen Berkas Aman & In-App PDF Document Viewer | Storage privat, otorisasi unduhan, peninjau PDF instan di browser | ⏳ Siap Dikerjakan |
+| **Tahap 6** | Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Excel | Monitoring masa berlaku, perpanjangan, modul unggah spreadsheet data lama | Menunggu |
+| **Tahap 7** | Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi | Scheduler harian, 4 kanal (Web, Email, WA, Telegram), eskalasi & digest | Menunggu |
+| **Tahap 8** | Dashboard Eksekutif, Audit Trail, Pengujian & Persiapan Go-Live | Dashboard KPI, log audit, automated testing, optimasi & dokumentasi rilis | Menunggu |
 
 ---
 
@@ -91,7 +91,7 @@ graph LR
 
 ---
 
-### Tahap 4: Siklus Proses 6 Tahap MoU & Engine Validasi Gate
+### Tahap 4: Siklus Proses 6 Tahap MoU & Engine Validasi Gate `[SELESAI & TERUJI]`
 *Tujuan: Mengimplementasikan jantung proses SI TALA, yaitu alur kerja 6 tahap dari inisiasi sampai penandatanganan.*
 
 * **4.1 Inisiasi MoU (Tahap 1: Penjajakan Awal)**:

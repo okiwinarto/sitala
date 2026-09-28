@@ -64,9 +64,22 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
     });
 
-    // Agreements Stubs for upcoming stages
+    // Agreements in Process (Tahap 1 - 5)
     Route::prefix('agreements')->name('agreements.')->group(function () {
-        Route::get('/process', function () { return view('dashboard'); })->name('process');
+        Route::get('/process', [\App\Http\Controllers\AgreementProcessController::class, 'index'])->name('process');
+        Route::get('/create', [\App\Http\Controllers\AgreementProcessController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\AgreementProcessController::class, 'store'])->name('store');
+        Route::get('/check-duplicate', [\App\Http\Controllers\AgreementProcessController::class, 'checkDuplicate'])->name('check-duplicate');
+        Route::get('/{agreement}', [\App\Http\Controllers\AgreementProcessController::class, 'show'])->name('show');
+        Route::post('/{agreement}/advance', [\App\Http\Controllers\AgreementProcessController::class, 'advance'])->name('advance');
+        Route::post('/{agreement}/rollback', [\App\Http\Controllers\AgreementProcessController::class, 'rollback'])->name('rollback');
+        Route::post('/{agreement}/complete', [\App\Http\Controllers\AgreementProcessController::class, 'complete'])->name('complete');
+        Route::post('/{agreement}/cancel', [\App\Http\Controllers\AgreementProcessController::class, 'cancel'])->name('cancel');
+        Route::post('/{agreement}/reopen', [\App\Http\Controllers\AgreementProcessController::class, 'reopen'])->name('reopen');
+        Route::post('/{agreement}/requirements/{requirement}/toggle', [\App\Http\Controllers\AgreementProcessController::class, 'toggleRequirement'])->name('requirements.toggle');
+        Route::post('/{agreement}/documents', [\App\Http\Controllers\AgreementProcessController::class, 'uploadDocument'])->name('documents.upload');
+        Route::post('/{agreement}/comments', [\App\Http\Controllers\AgreementProcessController::class, 'storeComment'])->name('comments.store');
+
         Route::get('/active', function () { return view('dashboard'); })->name('active');
     });
 

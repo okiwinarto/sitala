@@ -92,21 +92,24 @@
                 <button @click="activeTab = 'requirements'" :class="activeTab === 'requirements' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
                         class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
                     <span>Persyaratan</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ activeTab === 'requirements' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px]"
+                          :class="activeTab === 'requirements' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'">
                         {{ $agreement->requirements->where('is_fulfilled', true)->count() }}/{{ $agreement->requirements->count() }}
                     </span>
                 </button>
                 <button @click="activeTab = 'documents'" :class="activeTab === 'documents' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
                         class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
                     <span>Dokumen</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ activeTab === 'documents' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px]"
+                          :class="activeTab === 'documents' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'">
                         {{ $agreement->documents->count() }}
                     </span>
                 </button>
                 <button @click="activeTab = 'comments'" :class="activeTab === 'comments' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
                         class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
                     <span>Diskusi</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ activeTab === 'comments' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px]"
+                          :class="activeTab === 'comments' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'">
                         {{ $agreement->comments->count() }}
                     </span>
                 </button>

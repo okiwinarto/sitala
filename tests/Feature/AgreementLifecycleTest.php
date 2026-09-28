@@ -39,6 +39,35 @@ class AgreementLifecycleTest extends TestCase
     }
 
     /**
+     * Test agreement detail page (show.blade.php) renders cleanly without view errors.
+     */
+    public function test_can_render_agreement_detail_page(): void
+    {
+        $humas = User::where('role', 'humas')->first();
+        $partner = Partner::first();
+        $dept = Department::first();
+
+        $agreement = Agreement::create([
+            'reference_no' => 'TALA/2026/0888',
+            'title' => 'Pengujian Render View Show Detail',
+            'partner_id' => $partner->id,
+            'department_id' => $dept->id,
+            'category' => 'Pendidikan',
+            'stage' => '1',
+            'status' => 'proses',
+            'created_by_id' => $humas->id,
+            'stage_entered_at' => now(),
+        ]);
+
+        $response = $this->actingAs($humas)->get('/agreements/' . $agreement->id);
+        $response->assertStatus(200);
+        $response->assertSee($agreement->reference_no);
+        $response->assertSee('Ringkasan MoU');
+        $response->assertSee('Persyaratan');
+        $response->assertSee('Dokumen');
+    }
+
+    /**
      * Test Humas can initiate MoU, generating automatic reference number and checklist.
      */
     public function test_humas_can_initiate_mou_with_auto_ref_and_auto_checklist(): void

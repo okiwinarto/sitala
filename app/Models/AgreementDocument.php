@@ -65,4 +65,29 @@ class AgreementDocument extends Model
     {
         return self::categoryNames()[$this->category] ?? ucfirst($this->category);
     }
+
+    public function isPdf(): bool
+    {
+        return str_contains(strtolower($this->mime_type ?? ''), 'pdf') 
+            || str_ends_with(strtolower($this->file_name), '.pdf')
+            || str_ends_with(strtolower($this->file_path), '.pdf');
+    }
+
+    public function isWord(): bool
+    {
+        return str_contains(strtolower($this->mime_type ?? ''), 'word')
+            || str_contains(strtolower($this->mime_type ?? ''), 'officedocument')
+            || str_ends_with(strtolower($this->file_name), '.docx')
+            || str_ends_with(strtolower($this->file_name), '.doc');
+    }
+
+    public function existsOnDisk(): bool
+    {
+        return \Illuminate\Support\Facades\Storage::disk('local')->exists($this->file_path);
+    }
+
+    public function fullPath(): string
+    {
+        return \Illuminate\Support\Facades\Storage::disk('local')->path($this->file_path);
+    }
 }

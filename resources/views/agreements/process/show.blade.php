@@ -10,7 +10,23 @@
     rollbackModalOpen: false, 
     cancelModalOpen: false,
     completeModalOpen: false,
-    uploadModalOpen: false
+    uploadModalOpen: false,
+    pdfViewerOpen: false,
+    pdfTitle: '',
+    pdfVersion: '',
+    pdfCategory: '',
+    pdfSize: '',
+    pdfUrl: '',
+    pdfDownloadUrl: '',
+    openPdfViewer(title, version, category, size, previewUrl, downloadUrl) {
+        this.pdfTitle = title;
+        this.pdfVersion = version;
+        this.pdfCategory = category;
+        this.pdfSize = size;
+        this.pdfUrl = previewUrl;
+        this.pdfDownloadUrl = downloadUrl;
+        this.pdfViewerOpen = true;
+    }
 }">
     <!-- Top Stepper 6 Tahapan -->
     <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs overflow-x-auto">
@@ -211,48 +227,100 @@
 
             <!-- Tab 3: Dokumen & Upload -->
             <div x-show="activeTab === 'documents'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                         <h4 class="font-bold text-base text-slate-900">Penyimpanan Berkas Digital Terpusat</h4>
-                        <p class="text-xs text-slate-500">Berkas disimpan secara aman di direktori privat RSUD Sidawangi</p>
+                        <p class="text-xs text-slate-500">Berkas disimpan secara aman di direktori privat terenkripsi RSUD Sidawangi</p>
                     </div>
 
-                    <button @click="uploadModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors">
+                    <button @click="uploadModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        <span>Unggah Berkas Baru</span>
+                        <span>Unggah Dokumen Baru</span>
                     </button>
                 </div>
 
                 <div class="divide-y divide-slate-100">
                     @forelse($agreement->documents as $doc)
-                        <div class="py-3.5 flex items-center justify-between gap-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-xs">
-                                    PDF
-                                </div>
+                        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-slate-50/50 p-2 rounded-2xl transition-colors">
+                            <div class="flex items-start sm:items-center gap-3">
+                                @if($doc->isPdf())
+                                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center font-extrabold text-[11px] shrink-0">
+                                        PDF
+                                    </div>
+                                @elseif($doc->isWord())
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center font-extrabold text-[11px] shrink-0">
+                                        DOC
+                                    </div>
+                                @else
+                                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-extrabold text-[11px] shrink-0">
+                                        FILE
+                                    </div>
+                                @endif
+
                                 <div>
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <p class="text-sm font-bold text-slate-900">{{ $doc->title }}</p>
-                                        <span class="px-2 py-0.2 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-600">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                             v{{ $doc->version }}
                                         </span>
+                                        @php
+                                            $catColors = [
+                                                'persyaratan' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                                'draft_awal' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                                'draft_akhir' => 'bg-purple-50 text-purple-700 border-purple-200',
+                                                'signed_mou' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                                'lainnya' => 'bg-slate-100 text-slate-600 border-slate-200',
+                                            ];
+                                        @endphp
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border {{ $catColors[$doc->category] ?? 'bg-slate-100 text-slate-600' }}">
+                                            {{ $doc->category_name }}
+                                        </span>
                                     </div>
-                                    <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-                                        <span class="font-semibold text-teal-700">{{ $doc->category_name }}</span>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
+                                        <span class="font-medium text-slate-600">{{ $doc->file_name }}</span>
                                         <span>•</span>
                                         <span>{{ $doc->formattedFileSize() }}</span>
                                         <span>•</span>
-                                        <span>Diunggah {{ $doc->created_at->diffForHumans() }} oleh {{ $doc->uploader ? $doc->uploader->name : '-' }}</span>
+                                        <span>Diunggah {{ $doc->created_at->translatedFormat('d M Y H:i') }} ({{ $doc->created_at->diffForHumans() }})</span>
+                                        @if($doc->uploader)
+                                            <span>•</span>
+                                            <span>oleh <strong class="text-slate-600">{{ $doc->uploader->name }}</strong></span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Tersimpan Privat</span>
+                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                @if($doc->isPdf())
+                                    <button type="button" 
+                                            @click="openPdfViewer('{{ addslashes($doc->title) }}', '{{ $doc->version }}', '{{ addslashes($doc->category_name) }}', '{{ $doc->formattedFileSize() }}', '{{ route('agreements.documents.preview', [$agreement, $doc]) }}', '{{ route('agreements.documents.download', [$agreement, $doc]) }}')"
+                                            class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-teal-200/80 cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                        <span>Pratinjau PDF</span>
+                                    </button>
+                                @endif
+
+                                <a href="{{ route('agreements.documents.download', [$agreement, $doc]) }}" 
+                                   class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-slate-200"
+                                   title="Unduh berkas ke perangkat">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                    <span>Unduh</span>
+                                </a>
+
+                                @can('deleteDocument', [$agreement, $doc])
+                                    <form method="POST" action="{{ route('agreements.documents.destroy', [$agreement, $doc]) }}"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus berkas \'{{ addslashes($doc->title) }}\' (v{{ $doc->version }})?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus berkas">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
                         </div>
                     @empty
-                        <div class="py-12 text-center text-xs text-slate-400">Belum ada dokumen yang diunggah ke MoU ini.</div>
+                        <div class="py-12 text-center text-xs text-slate-400">Belum ada dokumen yang diunggah ke MoU ini. Klik "Unggah Dokumen Baru" untuk menambahkan berkas.</div>
                     @endforelse
                 </div>
             </div>
@@ -578,6 +646,75 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP PDF VIEWER (TAHAP 5) -->
+    <div x-show="pdfViewerOpen" x-cloak 
+         @keydown.escape.window="pdfViewerOpen = false"
+         class="fixed inset-0 z-50 overflow-hidden bg-slate-950/85 backdrop-blur-md flex flex-col p-2 sm:p-4 md:p-6 transition-all">
+        
+        <!-- Viewer Container -->
+        <div @click.outside="pdfViewerOpen = false" class="bg-slate-900 rounded-3xl border border-slate-700/80 shadow-2xl flex flex-col w-full h-full overflow-hidden">
+            <!-- Viewer Topbar -->
+            <div class="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center font-black text-xs shrink-0">
+                        PDF
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-bold text-white truncate" x-text="pdfTitle"></h3>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700" x-text="'v' + pdfVersion"></span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30 hidden sm:inline-block" x-text="pdfCategory"></span>
+                        </div>
+                        <p class="text-xs text-slate-400 truncate mt-0.5">
+                            <span>RSUD Sidawangi Secure Document Stream</span>
+                            <span>•</span>
+                            <span x-text="pdfSize"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Buka Tab Baru -->
+                    <a :href="pdfUrl" target="_blank"
+                       class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors border border-slate-700"
+                       title="Buka pada jendela peramban penuh">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        <span class="hidden md:inline">Jendela Baru</span>
+                    </a>
+
+                    <!-- Unduh Dokumen -->
+                    <a :href="pdfDownloadUrl"
+                       class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors border border-slate-700"
+                       title="Unduh salinan berkas asli">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span class="hidden md:inline">Unduh</span>
+                    </a>
+
+                    <!-- Tombol Tutup -->
+                    <button type="button" @click="pdfViewerOpen = false" 
+                            class="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-400 transition-colors border border-slate-700 cursor-pointer"
+                            title="Tutup penampil dokumen (Esc)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Iframe PDF Content -->
+            <div class="flex-1 w-full bg-slate-950 relative">
+                <template x-if="pdfViewerOpen">
+                    <iframe :src="pdfUrl" 
+                            class="w-full h-full border-0 rounded-b-3xl bg-slate-950" 
+                            title="PDF Document Viewer">
+                        <div class="p-8 text-center text-slate-400">
+                            Peramban Anda tidak mendukung penampil PDF inline. Silakan 
+                            <a :href="pdfDownloadUrl" class="text-teal-400 underline font-bold">unduh berkas di sini</a>.
+                        </div>
+                    </iframe>
+                </template>
+            </div>
         </div>
     </div>
 </div>

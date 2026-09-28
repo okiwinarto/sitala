@@ -77,7 +77,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/{agreement}/cancel', [\App\Http\Controllers\AgreementProcessController::class, 'cancel'])->name('cancel');
         Route::post('/{agreement}/reopen', [\App\Http\Controllers\AgreementProcessController::class, 'reopen'])->name('reopen');
         Route::post('/{agreement}/requirements/{requirement}/toggle', [\App\Http\Controllers\AgreementProcessController::class, 'toggleRequirement'])->name('requirements.toggle');
-        Route::post('/{agreement}/documents', [\App\Http\Controllers\AgreementProcessController::class, 'uploadDocument'])->name('documents.upload');
+        
+        // Documents Management (Tahap 5)
+        Route::post('/{agreement}/documents', [\App\Http\Controllers\AgreementDocumentController::class, 'store'])->name('documents.store');
+        Route::post('/{agreement}/documents/upload', [\App\Http\Controllers\AgreementDocumentController::class, 'store'])->name('documents.upload');
+        Route::get('/{agreement}/documents/{document}/preview', [\App\Http\Controllers\AgreementDocumentController::class, 'preview'])->name('documents.preview');
+        Route::get('/{agreement}/documents/{document}/download', [\App\Http\Controllers\AgreementDocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/{agreement}/documents/{document}', [\App\Http\Controllers\AgreementDocumentController::class, 'destroy'])->name('documents.destroy');
+
         Route::post('/{agreement}/comments', [\App\Http\Controllers\AgreementProcessController::class, 'storeComment'])->name('comments.store');
 
         Route::get('/active', function () { return view('dashboard'); })->name('active');

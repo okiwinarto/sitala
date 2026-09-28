@@ -24,8 +24,8 @@ graph LR
 | **Tahap 2** | Skema Basis Data, Model Eloquent & Seeder Komprehensif | Seluruh tabel migrasi, relasi model, data master awal (RSUD Sidawangi) | ✅ Selesai |
 | **Tahap 3** | Autentikasi, Hak Akses (RBAC), Profil & Manajemen Master Data | Login, manajemen user, unit pengusung, mitra, master template persyaratan | ✅ Selesai |
 | **Tahap 4** | Siklus Proses 6 Tahap MoU & Engine Validasi *Gate* | Alur Tahap 1 s/d 5, form TTD, Kanban & Tabel, rollback dengan alasan | ✅ Selesai |
-| **Tahap 5** | Manajemen Berkas Aman & In-App PDF Document Viewer | Storage privat, otorisasi unduhan, peninjau PDF instan di browser | ⏳ Siap Dikerjakan |
-| **Tahap 6** | Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Excel | Monitoring masa berlaku, perpanjangan, modul unggah spreadsheet data lama | Menunggu |
+| **Tahap 5** | Manajemen Berkas Aman & In-App PDF Document Viewer | Storage privat, otorisasi unduhan, peninjau PDF instan di browser | ✅ Selesai |
+| **Tahap 6** | Manajemen MoU Aktif, Klausul Auto-Renewal & Impor Excel | Monitoring masa berlaku, perpanjangan, modul unggah spreadsheet data lama | ⏳ Siap Dikerjakan |
 | **Tahap 7** | Mesin Pengingat Multi-Kanal, Penjadwal & Sistem Eskalasi | Scheduler harian, 4 kanal (Web, Email, WA, Telegram), eskalasi & digest | Menunggu |
 | **Tahap 8** | Dashboard Eksekutif, Audit Trail, Pengujian & Persiapan Go-Live | Dashboard KPI, log audit, automated testing, optimasi & dokumentasi rilis | Menunggu |
 
@@ -115,7 +115,7 @@ graph LR
 
 ---
 
-### Tahap 5: Manajemen Berkas Aman & In-App PDF Document Viewer
+### Tahap 5: Manajemen Berkas Aman & In-App PDF Document Viewer `[SELESAI & TERUJI]`
 *Tujuan: Menjamin keamanan berkas rahasia RSUD serta memberikan kemudahan peninjauan draf langsung di aplikasi.*
 
 * **5.1 Arsitektur Penyimpanan Privat**:

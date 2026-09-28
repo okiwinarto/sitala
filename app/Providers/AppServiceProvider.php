@@ -4,6 +4,12 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 
+use App\Models\Agreement;
+use App\Models\AgreementDocument;
+use App\Policies\AgreementPolicy;
+use App\Policies\AgreementDocumentPolicy;
+use Illuminate\Support\Facades\Gate;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -19,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(Agreement::class, AgreementPolicy::class);
+        Gate::policy(AgreementDocument::class, AgreementDocumentPolicy::class);
     }
 }

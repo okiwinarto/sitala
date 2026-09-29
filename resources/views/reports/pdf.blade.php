@@ -263,7 +263,7 @@
                 <th style="width: 90px;">No. Registrasi</th>
                 <th style="width: 110px;">No. Resmi MoU</th>
                 <th>Judul Kerja Sama</th>
-                <th style="width: 130px;">Mitra Kerja Sama</th>
+                <th style="width: 140px;">Mitra & PIC Mitra</th>
                 <th style="width: 95px;">Unit Pengusung</th>
                 <th style="width: 75px;">Kategori</th>
                 <th style="width: 65px;">Tgl Mulai</th>
@@ -294,7 +294,17 @@
                             <div style="font-size: 6.5pt; color: #0284c7; margin-top: 2px;">⚡ Auto-Renewal (Notice: {{ $agr->notice_period_days }}h)</div>
                         @endif
                     </td>
-                    <td>{{ $agr->partner?->name ?? '-' }}</td>
+                    <td>
+                        <strong>{{ $agr->partner?->name ?? '-' }}</strong>
+                        @if($agr->partner?->pic_name)
+                            <div style="font-size: 6.5pt; color: #334155; margin-top: 2px;">
+                                <span style="color: #0f766e; font-weight: bold;">PIC:</span> {{ $agr->partner->pic_name }}
+                                @if($agr->partner->pic_phone)
+                                    <span style="color: #64748b;">({{ $agr->partner->pic_phone }})</span>
+                                @endif
+                            </div>
+                        @endif
+                    </td>
                     <td style="text-align: center;">{{ $agr->department?->code ?? $agr->department?->name ?? '-' }}</td>
                     <td style="text-align: center; font-size: 7pt;">{{ $agr->category }}</td>
                     <td style="text-align: center;">{{ $agr->start_date ? $agr->start_date->format('d/m/Y') : '-' }}</td>

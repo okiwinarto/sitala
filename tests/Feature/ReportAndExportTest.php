@@ -77,6 +77,49 @@ class ReportAndExportTest extends TestCase
         $response->assertSee('Unduh PDF Resmi');
         $response->assertSee('Kerja Sama Pelayanan Hemodialisa');
         $response->assertSee('Usulan Sistem Informasi Radiologi');
+        $response->assertSee('PIC Mitra');
+        if ($this->partner->pic_name) {
+            $response->assertSee($this->partner->pic_name);
+        }
+    }
+
+    public function test_report_searches_by_pic_mitra_name_and_contact(): void
+    {
+        $customPartner = Partner::create([
+            'name' => 'PT Bio Farma Persero',
+            'category' => 'faskes',
+            'address' => 'Jl. Pasteur No. 28 Bandung',
+            'city' => 'Bandung',
+            'pic_name' => 'Ahmad Suhendra, M.Biomed',
+            'pic_phone' => '081299887766',
+            'pic_email' => 'suhendra@biofarma.co.id',
+            'status' => 'aktif',
+        ]);
+
+        $customAgr = Agreement::create([
+            'reference_no' => 'TALA/REP/BIO-01',
+            'title' => 'Pengadaan Vaksin & Riset Klinis Biofarma',
+            'partner_id' => $customPartner->id,
+            'department_id' => $this->departmentA->id,
+            'created_by_id' => $this->humas->id,
+            'type' => 'mou',
+            'status' => 'aktif',
+            'stage' => '6',
+            'start_date' => Carbon::now()->subMonths(1),
+            'end_date' => Carbon::now()->addMonths(11),
+            'is_auto_renewal' => false,
+            'stage_entered_at' => Carbon::now()->subMonths(1),
+        ]);
+
+        // Cari berdasarkan nama PIC Mitra
+        $response = $this->actingAs($this->humas)->get(route('reports.index', [
+            'search' => 'Suhendra',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Pengadaan Vaksin & Riset Klinis Biofarma');
+        $response->assertSee('Ahmad Suhendra, M.Biomed');
+        $response->assertSee('081299887766');
     }
 
     public function test_report_filters_by_department_and_status(): void

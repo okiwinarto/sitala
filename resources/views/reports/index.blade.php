@@ -259,7 +259,7 @@
                         <th class="py-3 px-4 text-center w-12">No</th>
                         <th class="py-3 px-4">No. Registrasi & Resmi</th>
                         <th class="py-3 px-4">Judul Kerja Sama</th>
-                        <th class="py-3 px-4">Mitra Kerja Sama</th>
+                        <th class="py-3 px-4">Mitra & PIC Mitra</th>
                         <th class="py-3 px-4">Unit Pengusung</th>
                         <th class="py-3 px-4">Periode Berlaku</th>
                         <th class="py-3 px-4 text-center">Status</th>
@@ -304,9 +304,34 @@
                                 </div>
                             </td>
 
-                            <!-- Mitra -->
-                            <td class="py-3 px-4">
-                                <span class="font-semibold text-slate-800">{{ $agr->partner?->name ?? '-' }}</span>
+                            <!-- Mitra & PIC Mitra -->
+                            <td class="py-3 px-4 min-w-[200px]">
+                                <div class="font-bold text-slate-800">{{ $agr->partner?->name ?? '-' }}</div>
+                                @if($agr->partner?->pic_name)
+                                    <div class="mt-1 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl p-1.5 space-y-0.5">
+                                        <div class="font-bold text-teal-800 flex items-center gap-1">
+                                            <svg class="w-3 h-3 text-teal-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            <span>PIC: {{ $agr->partner->pic_name }}</span>
+                                        </div>
+                                        @if($agr->partner->pic_phone || $agr->partner->pic_email)
+                                            <div class="text-[10px] text-slate-500 font-mono flex flex-wrap items-center gap-1.5">
+                                                @if($agr->partner->pic_phone)
+                                                    <span class="inline-flex items-center gap-0.5">
+                                                        <svg class="w-2.5 h-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                                        {{ $agr->partner->pic_phone }}
+                                                    </span>
+                                                @endif
+                                                @if($agr->partner->pic_email)
+                                                    <span class="inline-flex items-center gap-0.5 text-slate-400 truncate max-w-[130px]" title="{{ $agr->partner->pic_email }}">
+                                                        ✉ {{ $agr->partner->pic_email }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </div>
+                                @else
+                                    <div class="text-[10px] text-slate-400 italic mt-0.5">PIC belum terdaftar</div>
+                                @endif
                             </td>
 
                             <!-- Unit -->

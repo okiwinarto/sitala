@@ -71,6 +71,7 @@ class AgreementActiveController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('official_no', 'like', "%{$search}%")
+                  ->orWhere('partner_official_no', 'like', "%{$search}%")
                   ->orWhere('reference_no', 'like', "%{$search}%")
                   ->orWhereHas('partner', function ($pq) use ($search) {
                       $pq->where('name', 'like', "%{$search}%");

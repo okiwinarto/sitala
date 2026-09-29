@@ -212,10 +212,15 @@
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <!-- Nomor & Judul -->
                             <td class="py-3.5 px-4 max-w-xs">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100 text-[11px]">
-                                        {{ $agr->official_no ?: $agr->reference_no }}
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100 text-[11px]" title="No. Resmi RSUD Sidawangi">
+                                        RSUD: {{ $agr->official_no ?: $agr->reference_no }}
                                     </span>
+                                    @if($agr->partner_official_no)
+                                        <span class="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 text-[11px]" title="No. Resmi Mitra">
+                                            Mitra: {{ $agr->partner_official_no }}
+                                        </span>
+                                    @endif
                                     @if($agr->renewal_of_id)
                                         <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
                                             Perpanjangan

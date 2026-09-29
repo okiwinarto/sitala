@@ -33,7 +33,8 @@ class AgreementImportService
             'partner_category' => 'Kategori Mitra',
             'department_code' => 'Kode Unit Pengusung',
             'title' => 'Judul Kerja Sama',
-            'official_no' => 'Nomor Resmi MoU',
+            'official_no' => 'Nomor Resmi MoU RSUD Sidawangi',
+            'partner_official_no' => 'Nomor Resmi MoU Mitra (Opsional)',
             'start_date' => 'Tanggal Mulai (YYYY-MM-DD)',
             'end_date' => 'Tanggal Berakhir (YYYY-MM-DD)',
             'planned_duration_months' => 'Durasi (Bulan)',
@@ -67,6 +68,7 @@ class AgreementImportService
             'DIKLAT',
             'Kerja Sama Penyelenggaraan Stase Kepaniteraan Klinik Mahasiswa Kedokteran',
             '045/MoU/RSUD-UGJ/2024',
+            'UGJ/FK/MOU/01/2024',
             '2024-01-01',
             '2026-01-01',
             24,
@@ -89,6 +91,7 @@ class AgreementImportService
             'FARMASI',
             'Pengadaan Perbekalan Farmasi dan Bahan Medis Habis Pakai (BMHP) 2025',
             '118/PKS/RSUD-KF/2025',
+            'KF/TD/2025/089',
             '2025-03-01',
             '2026-02-28',
             12,
@@ -198,17 +201,31 @@ class AgreementImportService
                 return is_string($val) ? trim($val) : $val;
             }, $row);
 
+            $isLegacy = count($cleanRow) <= 12 && (!empty($cleanRow[6]) && preg_match('/^\d{4}/', (string)$cleanRow[6]));
+
             $partnerName = $cleanRow[1] ?? null;
             $partnerCat = strtolower($cleanRow[2] ?? 'umum');
             $deptCode = $cleanRow[3] ?? null;
             $title = $cleanRow[4] ?? null;
             $officialNo = $cleanRow[5] ?? null;
-            $startDateRaw = $cleanRow[6] ?? null;
-            $endDateRaw = $cleanRow[7] ?? null;
-            $duration = (int) ($cleanRow[8] ?? 12);
-            $autoRenewalRaw = strtoupper($cleanRow[9] ?? 'TIDAK');
-            $noticePeriod = (int) ($cleanRow[10] ?? 30);
-            $scope = $cleanRow[11] ?? null;
+
+            if ($isLegacy) {
+                $partnerOfficialNo = null;
+                $startDateRaw = $cleanRow[6] ?? null;
+                $endDateRaw = $cleanRow[7] ?? null;
+                $duration = (int) ($cleanRow[8] ?? 12);
+                $autoRenewalRaw = strtoupper($cleanRow[9] ?? 'TIDAK');
+                $noticePeriod = (int) ($cleanRow[10] ?? 30);
+                $scope = $cleanRow[11] ?? null;
+            } else {
+                $partnerOfficialNo = $cleanRow[6] ?? null;
+                $startDateRaw = $cleanRow[7] ?? null;
+                $endDateRaw = $cleanRow[8] ?? null;
+                $duration = (int) ($cleanRow[9] ?? 12);
+                $autoRenewalRaw = strtoupper($cleanRow[10] ?? 'TIDAK');
+                $noticePeriod = (int) ($cleanRow[11] ?? 30);
+                $scope = $cleanRow[12] ?? null;
+            }
 
             // Validasi Field Wajib
             $errors = [];
@@ -222,7 +239,7 @@ class AgreementImportService
                 $errors[] = 'Judul Kerja Sama tidak boleh kosong.';
             }
             if (empty($officialNo)) {
-                $errors[] = 'Nomor Resmi MoU tidak boleh kosong.';
+                $errors[] = 'Nomor Resmi MoU RSUD Sidawangi tidak boleh kosong.';
             }
 
             // Validasi Tanggal
@@ -270,6 +287,7 @@ class AgreementImportService
                     'department_code' => $deptCode,
                     'title' => $title,
                     'official_no' => $officialNo,
+                    'partner_official_no' => $partnerOfficialNo,
                     'start_date' => $startDate->toDateString(),
                     'end_date' => $endDate->toDateString(),
                     'planned_duration_months' => $duration ?: 12,
@@ -345,6 +363,7 @@ class AgreementImportService
                 $agreement = Agreement::create([
                     'reference_no' => $refNo,
                     'official_no' => $row['official_no'],
+                    'partner_official_no' => $row['partner_official_no'] ?? null,
                     'title' => $row['title'],
                     'partner_id' => $partner->id,
                     'department_id' => $deptId,

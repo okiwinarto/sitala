@@ -222,6 +222,7 @@ class AgreementProcessController extends Controller
     {
         $validated = $request->validate([
             'official_no' => ['required', 'string', 'max:100'],
+            'partner_official_no' => ['nullable', 'string', 'max:100'],
             'signed_date' => ['required', 'date'],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
@@ -230,7 +231,7 @@ class AgreementProcessController extends Controller
             'notice_period_days' => ['nullable', 'integer', 'min:7', 'max:180'],
             'signed_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'], // max 10MB PDF
         ], [
-            'official_no.required' => 'Nomor resmi MoU yang ditandatangani wajib diisi.',
+            'official_no.required' => 'Nomor resmi MoU RSUD Sidawangi yang ditandatangani wajib diisi.',
             'signed_date.required' => 'Tanggal penandatanganan wajib diisi.',
             'start_date.required' => 'Tanggal mulai berlaku wajib diisi.',
             'signed_file.mimes' => 'Berkas pindaian tanda tangan wajib berformat PDF.',

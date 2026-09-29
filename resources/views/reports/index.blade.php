@@ -274,7 +274,16 @@
                             <!-- No Registrasi -->
                             <td class="py-3 px-4 font-mono whitespace-nowrap">
                                 <div class="font-bold text-teal-800">{{ $agr->reference_no }}</div>
-                                <div class="text-[10px] text-slate-400">{{ $agr->official_no ?: 'Belum TTD' }}</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5 space-y-0.5">
+                                    @if($agr->official_no)
+                                        <div><span class="text-slate-400 font-sans">RS:</span> {{ $agr->official_no }}</div>
+                                    @else
+                                        <span class="text-slate-400 italic font-sans">Belum TTD</span>
+                                    @endif
+                                    @if($agr->partner_official_no)
+                                        <div class="text-indigo-600"><span class="text-slate-400 font-sans">Mitra:</span> {{ $agr->partner_official_no }}</div>
+                                    @endif
+                                </div>
                             </td>
 
                             <!-- Judul -->

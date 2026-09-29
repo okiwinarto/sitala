@@ -264,6 +264,7 @@ class AgreementLifecycleTest extends TestCase
 
         $response = $this->actingAs($pimpinan)->post("/agreements/{$agreement->id}/complete", [
             'official_no' => '045/MoU/RSUD/2026',
+            'partner_official_no' => '112/DIR/MITRA/2026',
             'signed_date' => '2026-09-28',
             'start_date' => '2026-10-01',
             'planned_duration_months' => 24,
@@ -278,6 +279,8 @@ class AgreementLifecycleTest extends TestCase
         $this->assertEquals('6', $agreement->stage);
         $this->assertEquals('aktif', $agreement->status);
         $this->assertEquals('045/MoU/RSUD/2026', $agreement->official_no);
+        $this->assertEquals('112/DIR/MITRA/2026', $agreement->partner_official_no);
+        $this->assertEquals('RSUD: 045/MoU/RSUD/2026 | Mitra: 112/DIR/MITRA/2026', $agreement->fullOfficialNumbers());
         $this->assertTrue($agreement->is_auto_renewal);
         $this->assertNotNull($agreement->end_date);
         $this->assertEquals(1, $agreement->documents()->where('category', 'signed_mou')->count());

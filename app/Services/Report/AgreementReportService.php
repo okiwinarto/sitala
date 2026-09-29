@@ -62,6 +62,7 @@ class AgreementReportService
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('reference_no', 'like', "%{$search}%")
                   ->orWhere('official_no', 'like', "%{$search}%")
+                  ->orWhere('partner_official_no', 'like', "%{$search}%")
                   ->orWhereHas('partner', fn ($pq) => 
                       $pq->where('name', 'like', "%{$search}%")
                          ->orWhere('pic_name', 'like', "%{$search}%")
@@ -134,22 +135,22 @@ class AgreementReportService
         $spreadsheet->getDefaultStyle()->getFont()->setName('Calibri')->setSize(10);
 
         // Header RSUD Sidawangi (KOP)
-        $sheet->mergeCells('A1:L1');
+        $sheet->mergeCells('A1:M1');
         $sheet->setCellValue('A1', 'PEMERINTAH DAERAH PROVINSI JAWA BARAT');
         $sheet->getStyle('A1')->getFont()->setSize(12)->setBold(true);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
-        $sheet->mergeCells('A2:L2');
+        $sheet->mergeCells('A2:M2');
         $sheet->setCellValue('A2', 'RUMAH SAKIT UMUM DAERAH SIDAWANGI');
         $sheet->getStyle('A2')->getFont()->setSize(14)->setBold(true)->getColor()->setRGB('0F766E');
         $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
-        $sheet->mergeCells('A3:L3');
+        $sheet->mergeCells('A3:M3');
         $sheet->setCellValue('A3', 'LAPORAN REKAPITULASI DOKUMEN KERJA SAMA (MoU)');
         $sheet->getStyle('A3')->getFont()->setSize(11)->setBold(true);
         $sheet->getStyle('A3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
-        $sheet->mergeCells('A4:L4');
+        $sheet->mergeCells('A4:M4');
         $sheet->setCellValue('A4', "Unit Pengusung: {$deptName} | Status: {$statusLabel} | Tanggal Cetak: " . now()->translatedFormat('d F Y H:i') . " WIB");
         $sheet->getStyle('A4')->getFont()->setSize(9)->setItalic(true)->getColor()->setRGB('64748B');
         $sheet->getStyle('A4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -183,23 +184,24 @@ class AgreementReportService
         $headers = [
             'A' => 'NO',
             'B' => 'NO. REGISTRASI',
-            'C' => 'NO. RESMI MOU',
-            'D' => 'JUDUL KERJA SAMA',
-            'E' => 'MITRA KERJA SAMA',
-            'F' => 'PIC MITRA',
-            'G' => 'KONTAK PIC MITRA',
-            'H' => 'UNIT PENGUSUNG',
-            'I' => 'KATEGORI',
-            'J' => 'TGL MULAI',
-            'K' => 'TGL BERAKHIR',
-            'L' => 'STATUS & TAHAP',
+            'C' => 'NO. RESMI RSUD SIDAWANGI',
+            'D' => 'NO. RESMI MITRA',
+            'E' => 'JUDUL KERJA SAMA',
+            'F' => 'MITRA KERJA SAMA',
+            'G' => 'PIC MITRA',
+            'H' => 'KONTAK PIC MITRA',
+            'I' => 'UNIT PENGUSUNG',
+            'J' => 'KATEGORI',
+            'K' => 'TGL MULAI',
+            'L' => 'TGL BERAKHIR',
+            'M' => 'STATUS & TAHAP',
         ];
 
         foreach ($headers as $col => $label) {
             $sheet->setCellValue("{$col}{$startRow}", $label);
         }
 
-        $sheet->getStyle("A{$startRow}:L{$startRow}")->applyFromArray([
+        $sheet->getStyle("A{$startRow}:M{$startRow}")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 10],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0F766E']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -215,9 +217,10 @@ class AgreementReportService
             $sheet->setCellValue("A{$row}", $no++);
             $sheet->setCellValue("B{$row}", $agr->reference_no);
             $sheet->setCellValue("C{$row}", $agr->official_no ?: '-');
-            $sheet->setCellValue("D{$row}", $agr->title);
-            $sheet->setCellValue("E{$row}", $agr->partner?->name ?? '-');
-            $sheet->setCellValue("F{$row}", $agr->partner?->pic_name ?? '-');
+            $sheet->setCellValue("D{$row}", $agr->partner_official_no ?: '-');
+            $sheet->setCellValue("E{$row}", $agr->title);
+            $sheet->setCellValue("F{$row}", $agr->partner?->name ?? '-');
+            $sheet->setCellValue("G{$row}", $agr->partner?->pic_name ?? '-');
 
             $picContacts = [];
             if (!empty($agr->partner?->pic_phone)) {
@@ -226,49 +229,50 @@ class AgreementReportService
             if (!empty($agr->partner?->pic_email)) {
                 $picContacts[] = $agr->partner->pic_email;
             }
-            $sheet->setCellValue("G{$row}", !empty($picContacts) ? implode(' / ', $picContacts) : '-');
+            $sheet->setCellValue("H{$row}", !empty($picContacts) ? implode(' / ', $picContacts) : '-');
 
-            $sheet->setCellValue("H{$row}", $agr->department?->name ?? '-');
-            $sheet->setCellValue("I{$row}", $agr->category);
-            $sheet->setCellValue("J{$row}", $agr->start_date ? $agr->start_date->format('d/m/Y') : '-');
-            $sheet->setCellValue("K{$row}", $agr->end_date ? $agr->end_date->format('d/m/Y') : '-');
+            $sheet->setCellValue("I{$row}", $agr->department?->name ?? '-');
+            $sheet->setCellValue("J{$row}", $agr->category);
+            $sheet->setCellValue("K{$row}", $agr->start_date ? $agr->start_date->format('d/m/Y') : '-');
+            $sheet->setCellValue("L{$row}", $agr->end_date ? $agr->end_date->format('d/m/Y') : '-');
             
             $statusText = strtoupper($agr->status);
             if ($agr->status === 'proses') {
                 $statusText .= " ({$agr->stage_name})";
             }
-            $sheet->setCellValue("L{$row}", $statusText);
+            $sheet->setCellValue("M{$row}", $statusText);
 
             // Styling Alignment
             $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("B{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("C{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle("J{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("D{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("K{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("L{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("M{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
             // Zebra Stripe
             if ($row % 2 === 0) {
-                $sheet->getStyle("A{$row}:L{$row}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F8FAFC');
+                $sheet->getStyle("A{$row}:M{$row}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F8FAFC');
             }
 
             // Status Color Text
             if ($agr->status === 'aktif') {
-                $sheet->getStyle("L{$row}")->getFont()->setBold(true)->getColor()->setRGB('059669');
+                $sheet->getStyle("M{$row}")->getFont()->setBold(true)->getColor()->setRGB('059669');
             } elseif ($agr->status === 'batal') {
-                $sheet->getStyle("L{$row}")->getFont()->setBold(true)->getColor()->setRGB('DC2626');
+                $sheet->getStyle("M{$row}")->getFont()->setBold(true)->getColor()->setRGB('DC2626');
             } elseif ($agr->status === 'kedaluwarsa') {
-                $sheet->getStyle("L{$row}")->getFont()->setBold(true)->getColor()->setRGB('D97706');
+                $sheet->getStyle("M{$row}")->getFont()->setBold(true)->getColor()->setRGB('D97706');
             }
 
             $row++;
         }
 
         $lastDataRow = max($startRow + 1, $row - 1);
-        $sheet->getStyle("A{$startRow}:L{$lastDataRow}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
+        $sheet->getStyle("A{$startRow}:M{$lastDataRow}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('CBD5E1');
 
         // Auto-fit kolom
-        foreach (range('A', 'L') as $col) {
+        foreach (range('A', 'M') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

@@ -22,8 +22,8 @@
 - **Tahap 1 - Penjajakan Awal:** Registrasi MoU, pengisian profil kemitraan, kategori kerja sama, dan estimasi waktu.
 - **Tahap 2 - Pengumpulan Persyaratan:** Manajemen checklist syarat administratif & teknis dengan validasi checklist interaktif.
 - **Tahap 3 - Drafting Awal:** Penyusunan dan penelaahan substansi naskah kerja sama bersama bagian Hukum (Legal).
-- **Tahap 4 - Drafting Akhir:** Finalisasi redaksional klausul kerja sama dan penomoran resmi RSUD.
-- **Tahap 5 - Pengajuan TTD Direktur:** Proses persetujuan pimpinan, validasi dokumen basah/elektronik, dan input tanggal penandatanganan.
+- **Tahap 4 - Drafting Akhir:** Finalisasi redaksional klausul kerja sama dan telaah hukum.
+- **Tahap 5 - Pengajuan TTD Direktur:** Proses persetujuan pimpinan, pencatatan **Nomor Resmi MoU Ganda (No. Resmi RSUD Sidawangi & No. Resmi Mitra Pihak Kedua)**, validasi dokumen basah/elektronik, dan input tanggal penandatanganan.
 - **Tahap 6 - Selesai & Aktif:** Manajemen masa berlaku, perhitungan otomatis countdown kedaluwarsa, pemantauan status renewal otomatis (*Auto-Renewal*), dan riwayat perpanjangan (*addendum*).
 
 ### 2. 📑 Manajemen PKS Teknis Turunan
@@ -51,9 +51,10 @@
 
 ### 6. 📊 Pusat Pelaporan & Rekapitulasi Data (*Reporting*)
 - Pratinjau interaktif data kemitraan dengan filter dinamis: Bagian pengusung, status MoU, kategori, mitra kerja sama, dan tipe STARKES.
+- Menampilkan penomoran resmi ganda: **No. Resmi RSUD Sidawangi** dan **No. Resmi Mitra Pihak Kedua**.
 - Menampilkan rincian **PIC Mitra** (Nama PIC, nomor telepon, dan email narahubung pihak kedua).
-- **Ekspor Excel (.xlsx):** Format rapi berstandar Kop Resmi Pemprov Jabar, metrik ringkasan, dan kolom kontak PIC Mitra.
-- **Ekspor PDF Resmi:** Dokumen cetak siap tanda tangan berformat Kop Surat Resmi RSUD Sidawangi Provinsi Jawa Barat.
+- **Ekspor Excel (.xlsx):** Format rapi berstandar Kop Resmi Pemprov Jabar, metrik ringkasan, kolom terpisah Nomor Resmi RSUD & Mitra, serta kontak PIC Mitra.
+- **Ekspor PDF Resmi:** Dokumen cetak siap tanda tangan berformat Kop Surat Resmi RSUD Sidawangi Provinsi Jawa Barat dengan identitas kedua nomor resmi.
 
 ### 7. 🔔 Mesin Notifikasi & Peringatan Kedaluwarsa Otomatis
 - Scheduler otomatis mendeteksi perjanjian yang akan habis masa berlakunya pada **H-90, H-60, dan H-30 hari**.

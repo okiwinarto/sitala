@@ -224,4 +224,34 @@ class ReportAndExportTest extends TestCase
         $response->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringContainsString('Laporan_MoU_RSUD_Sidawangi', $response->headers->get('Content-Disposition'));
     }
+
+    public function test_report_searches_and_displays_partner_official_no(): void
+    {
+        $agreement = Agreement::create([
+            'reference_no' => 'TALA/DUAL/001',
+            'official_no' => '045/RSUD/2026',
+            'partner_official_no' => '999/MITRA/VI/2026',
+            'title' => 'Kerja Sama Riset Laboratorium Terpadu',
+            'partner_id' => $this->partner->id,
+            'department_id' => $this->departmentA->id,
+            'created_by_id' => $this->humas->id,
+            'type' => 'mou',
+            'status' => 'aktif',
+            'stage' => '6',
+            'start_date' => Carbon::now()->subMonths(1),
+            'end_date' => Carbon::now()->addMonths(11),
+            'is_auto_renewal' => false,
+            'stage_entered_at' => Carbon::now()->subMonths(1),
+        ]);
+
+        // Cari berdasarkan nomor resmi Mitra
+        $response = $this->actingAs($this->humas)->get(route('reports.index', [
+            'search' => '999/MITRA',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Kerja Sama Riset Laboratorium Terpadu');
+        $response->assertSee('999/MITRA/VI/2026');
+        $response->assertSee('045/RSUD/2026');
+    }
 }

@@ -16,6 +16,7 @@ class Agreement extends Model
     protected $fillable = [
         'reference_no',
         'official_no',
+        'partner_official_no',
         'title',
         'partner_id',
         'department_id',
@@ -316,5 +317,13 @@ class Agreement extends Model
         return $query->where('status', 'aktif')
                      ->whereNotNull('end_date')
                      ->whereBetween('end_date', [$today, $targetDate]);
+    }
+
+    public function fullOfficialNumbers(): string
+    {
+        if ($this->official_no && $this->partner_official_no) {
+            return "RSUD: {$this->official_no} | Mitra: {$this->partner_official_no}";
+        }
+        return $this->official_no ?: ($this->partner_official_no ?: '-');
     }
 }

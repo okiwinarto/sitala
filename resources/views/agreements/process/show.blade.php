@@ -169,10 +169,23 @@
                         <p class="text-sm font-semibold text-slate-800 mt-1">{{ $agreement->planned_duration_months }} Bulan</p>
                     </div>
 
-                    @if($agreement->official_no)
+                    @if($agreement->official_no || $agreement->partner_official_no)
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nomor Resmi MoU</span>
-                        <p class="text-sm font-mono font-bold text-teal-800 mt-1">{{ $agreement->official_no }}</p>
+                        <div class="space-y-1 mt-1">
+                            @if($agreement->official_no)
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">RSUD</span>
+                                    <span class="text-xs font-mono font-bold text-teal-900">{{ $agreement->official_no }}</span>
+                                </div>
+                            @endif
+                            @if($agreement->partner_official_no)
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Mitra</span>
+                                    <span class="text-xs font-mono font-bold text-indigo-900">{{ $agreement->partner_official_no }}</span>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                     @endif
 
@@ -804,10 +817,19 @@
             <form method="POST" action="{{ route('agreements.complete', $agreement) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
 
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Nomor Resmi MoU <span class="text-rose-500">*</span></label>
-                    <input type="text" name="official_no" required placeholder="Contoh: 045/MoU/RSUD/2026"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">No. Resmi RSUD Sidawangi <span class="text-rose-500">*</span></label>
+                        <input type="text" name="official_no" required placeholder="Contoh: 045/MoU/RSUD/2026"
+                               value="{{ old('official_no', $agreement->official_no) }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">No. Resmi MoU Mitra <span class="text-slate-400 font-normal text-[11px]">(Pihak Ke-2)</span></label>
+                        <input type="text" name="partner_official_no" placeholder="Contoh: 112/DIR/MITRA/2026"
+                               value="{{ old('partner_official_no', $agreement->partner_official_no) }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">

@@ -149,6 +149,9 @@
                                     <a href="{{ route('agreements.show', $log->agreement) }}" class="text-xs font-bold text-teal-700 hover:underline block font-mono">
                                         {{ $log->agreement->official_no ?: $log->agreement->reference_no }}
                                     </a>
+                                    @if($log->agreement->partner_official_no)
+                                        <span class="text-[10px] text-indigo-700 font-mono block">Mitra: {{ $log->agreement->partner_official_no }}</span>
+                                    @endif
                                     <span class="text-[10px] text-slate-400 block line-clamp-1">{{ $log->agreement->title }}</span>
                                 @else
                                     <span class="text-slate-400 text-[11px]">-</span>

@@ -93,7 +93,10 @@
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-mono font-bold text-teal-700">{{ $agreement->reference_no }}</span>
                                 @if($agreement->official_no)
-                                    <span class="text-xs text-slate-400">• No. Resmi: {{ $agreement->official_no }}</span>
+                                    <span class="text-xs text-slate-500">• RSUD: <strong class="text-teal-800 font-mono">{{ $agreement->official_no }}</strong></span>
+                                @endif
+                                @if($agreement->partner_official_no)
+                                    <span class="text-xs text-slate-500">• Mitra: <strong class="text-indigo-800 font-mono">{{ $agreement->partner_official_no }}</strong></span>
                                 @endif
                             </div>
                             <h4 class="font-bold text-sm text-slate-900">{{ $agreement->title }}</h4>

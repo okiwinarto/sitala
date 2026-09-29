@@ -295,6 +295,7 @@ class AgreementStageService
 
             $agreement->update([
                 'official_no' => $data['official_no'],
+                'partner_official_no' => $data['partner_official_no'] ?? null,
                 'signed_date' => $data['signed_date'],
                 'start_date' => $startDate,
                 'end_date' => $endDate,
@@ -305,18 +306,21 @@ class AgreementStageService
                 'stage_entered_at' => now(),
             ]);
 
+            $noDescription = "No. RSUD: {$data['official_no']}" . (!empty($data['partner_official_no']) ? " / No. Mitra: {$data['partner_official_no']}" : "");
+
             AgreementStageLog::create([
                 'agreement_id' => $agreement->id,
                 'from_stage' => '5',
                 'to_stage' => '6',
                 'action' => 'selesai',
                 'actor_id' => $actor->id,
-                'notes' => "MoU resmi ditandatangani dengan No. {$data['official_no']}. Status aktif s/d " . $endDate->translatedFormat('d F Y'),
+                'notes' => "MoU resmi ditandatangani dengan {$noDescription}. Status aktif s/d " . $endDate->translatedFormat('d F Y'),
                 'created_at' => now(),
             ]);
 
             ActivityLog::log('agreement.completed_and_active', $agreement, [
                 'official_no' => $agreement->official_no,
+                'partner_official_no' => $agreement->partner_official_no,
                 'end_date' => $agreement->end_date->toDateString(),
             ], $actor);
 

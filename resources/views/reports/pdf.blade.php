@@ -276,7 +276,17 @@
                 <tr>
                     <td style="text-align: center;">{{ $index + 1 }}</td>
                     <td style="font-family: monospace; font-size: 7.5pt; text-align: center;">{{ $agr->reference_no }}</td>
-                    <td style="text-align: center; font-size: 7.5pt;">{{ $agr->official_no ?: '-' }}</td>
+                    <td style="font-size: 7pt; text-align: left; line-height: 1.3;">
+                        @if($agr->official_no)
+                            <div><strong style="color: #0f766e;">RSUD:</strong><br><span style="font-family: monospace;">{{ $agr->official_no }}</span></div>
+                        @endif
+                        @if($agr->partner_official_no)
+                            <div style="margin-top: 3px;"><strong style="color: #4338ca;">Mitra:</strong><br><span style="font-family: monospace;">{{ $agr->partner_official_no }}</span></div>
+                        @endif
+                        @if(!$agr->official_no && !$agr->partner_official_no)
+                            <span style="color: #94a3b8; text-align: center; display: block;">-</span>
+                        @endif
+                    </td>
                     <td>
                         <strong>{{ $agr->title }}</strong>
                         <div style="font-size: 6.5pt; color: #475569; margin-top: 2px;">

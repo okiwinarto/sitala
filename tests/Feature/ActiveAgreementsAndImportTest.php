@@ -216,4 +216,44 @@ class ActiveAgreementsAndImportTest extends TestCase
         $res->assertSessionHas('error');
         $res->assertSessionHas('invalid_rows');
     }
+
+    /**
+     * Test render petunjuk format kolom spreadsheet dengan penomoran resmi RSUD & Mitra.
+     */
+    public function test_can_render_import_page_with_guidance_for_dual_official_numbers(): void
+    {
+        $this->actingAs($this->humas);
+
+        $res = $this->get(route('agreements.import.form'));
+        $res->assertStatus(200);
+        $res->assertSee('Petunjuk Format Kolom Spreadsheet');
+        $res->assertSee('Nomor Resmi MoU RSUD Sidawangi');
+        $res->assertSee('Nomor Resmi MoU Mitra');
+    }
+
+    /**
+     * Test impor massal data MoU dengan kolom nomor resmi RSUD dan nomor resmi Mitra.
+     */
+    public function test_can_bulk_import_agreements_with_dual_official_numbers_from_csv(): void
+    {
+        $this->actingAs($this->humas);
+
+        $csvData = "No,Nama Mitra,Kategori Mitra,Kode Unit Pengusung,Judul Kerja Sama,Nomor Resmi MoU RSUD Sidawangi,Nomor Resmi MoU Mitra,Tanggal Mulai,Tanggal Berakhir,Durasi (Bulan),Auto Renewal,Masa Sanggah Hari,Ruang Lingkup\n";
+        $csvData .= "1,Poltekkes Kemenkes Tasikmalaya,pendidikan,DIKLAT,Praktik Kerja Lapangan Keperawatan,091/MoU/RSUD/2026,PKL/POLTEK/2026/01,2026-02-01,2028-02-01,24,YA,30,Pendidikan keperawatan klinik\n";
+
+        $file = UploadedFile::fake()->createWithContent('data_dual_no.csv', $csvData);
+
+        $res = $this->post(route('agreements.import.process'), [
+            'file' => $file,
+        ]);
+
+        $res->assertRedirect(route('agreements.active'));
+        $res->assertSessionHas('success');
+
+        $mou = Agreement::where('official_no', '091/MoU/RSUD/2026')->first();
+        $this->assertNotNull($mou);
+        $this->assertEquals('PKL/POLTEK/2026/01', $mou->partner_official_no);
+        $this->assertEquals('aktif', $mou->status);
+        $this->assertEquals('RSUD: 091/MoU/RSUD/2026 | Mitra: PKL/POLTEK/2026/01', $mou->fullOfficialNumbers());
+    }
 }

@@ -20,8 +20,20 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/app/private/agreements/*
+!/storage/app/private/agreements/.gitkeep
 /vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Database & dump
+database/database.sqlite
+database/database.sqlite-journal
+*.sql
+*.sql.gz
+
+# Tunnel & dev tools
+.cloudflared/
+*.tmp

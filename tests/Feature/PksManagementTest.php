@@ -78,7 +78,7 @@ class PksManagementTest extends TestCase
         $response->assertSee('Rekapitulasi Perjanjian Kerja Sama (PKS)');
         $response->assertSee('PKS/FAR/2026/001');
         $response->assertSee('PKS Pengadaan Obat Generik Triwulan I');
-        $response->assertSee('RSUD: 045/MoU/RSUD-KF/2026');
+        $response->assertSee('RSD: 045/MoU/RSUD-KF/2026');
         $response->assertSee('Mitra: KF/DIR/2026/088');
     }
 

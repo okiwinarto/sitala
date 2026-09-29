@@ -19,7 +19,7 @@
                         {{ $user->role }}
                     </span>
                     <span class="text-xs text-slate-500 font-medium">
-                        {{ $user->department ? $user->department->name : 'Non-Departemen / Struktural RSUD' }}
+                        {{ $user->department ? $user->department->name : 'Non-Departemen / Struktural RSD' }}
                     </span>
                 </div>
             </div>
@@ -146,7 +146,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         </div>
                         <div>
-                            <p class="text-sm font-bold text-slate-800">Email Resmi RSUD</p>
+                            <p class="text-sm font-bold text-slate-800">Email Resmi RSD</p>
                             <p class="text-xs text-slate-500">Kirim pemberitahuan ke alamat: <code class="text-sky-700 font-semibold">{{ $user->email }}</code></p>
                         </div>
                     </div>

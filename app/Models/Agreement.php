@@ -322,7 +322,7 @@ class Agreement extends Model
     public function fullOfficialNumbers(): string
     {
         if ($this->official_no && $this->partner_official_no) {
-            return "RSUD: {$this->official_no} | Mitra: {$this->partner_official_no}";
+            return "RSD: {$this->official_no} | Mitra: {$this->partner_official_no}";
         }
         return $this->official_no ?: ($this->partner_official_no ?: '-');
     }

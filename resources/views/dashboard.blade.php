@@ -262,7 +262,7 @@
                                     </span>
                                     @if($item->official_no)
                                         <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-teal-50 text-teal-700 border border-teal-200">
-                                            RSUD: {{ $item->official_no }}
+                                            RSD: {{ $item->official_no }}
                                         </span>
                                     @endif
                                     @if($item->partner_official_no)
@@ -287,7 +287,7 @@
                                 <div class="flex items-center gap-3 text-[11px] text-slate-400">
                                     <span>Posisi: <strong class="text-teal-700">{{ $item->stage_name }}</strong></span>
                                     <span>·</span>
-                                    <span>Unit: {{ $item->department?->code ?? 'RSUD' }}</span>
+                                    <span>Unit: {{ $item->department?->code ?? 'RSD' }}</span>
                                 </div>
                             </div>
 
@@ -337,7 +337,7 @@
                             <div class="space-y-1 min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="font-mono text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-100">
-                                        RSUD: {{ $item->official_no ?: $item->reference_no }}
+                                        RSD: {{ $item->official_no ?: $item->reference_no }}
                                     </span>
                                     @if($item->partner_official_no)
                                         <span class="font-mono text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">

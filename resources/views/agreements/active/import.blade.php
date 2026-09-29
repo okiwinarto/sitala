@@ -59,7 +59,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 </div>
                 <div>
-                    <h5 class="text-xs font-bold text-teal-900">Gunakan Format Resmi RSUD</h5>
+                    <h5 class="text-xs font-bold text-teal-900">Gunakan Format Resmi RSD</h5>
                     <p class="text-[11px] text-teal-700 mt-0.5">Disarankan menggunakan berkas template resmi yang telah menyertakan contoh pengisian.</p>
                     <a href="{{ route('agreements.import.template') }}" class="text-xs font-extrabold text-teal-800 hover:text-teal-950 underline mt-1.5 inline-block">
                         Unduh Template (.xlsx) ↓
@@ -143,7 +143,7 @@
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">F</td>
                             <td class="py-2.5 px-3 font-semibold text-slate-800">Nomor Resmi MoU RSD Sidawangi</td>
                             <td class="py-2.5 px-3 font-bold text-rose-600">Wajib</td>
-                            <td class="py-2.5 px-3 text-slate-600">Nomor naskah dinas resmi dari pihak RSD Sidawangi (contoh: <code>045/MoU/RSUD/2024</code>)</td>
+                            <td class="py-2.5 px-3 text-slate-600">Nomor naskah dinas resmi dari pihak RSD Sidawangi (contoh: <code>045/MoU/RSD/2024</code>)</td>
                         </tr>
                         <tr>
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">G</td>

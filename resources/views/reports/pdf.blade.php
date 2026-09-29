@@ -278,7 +278,7 @@
                     <td style="font-family: monospace; font-size: 7.5pt; text-align: center;">{{ $agr->reference_no }}</td>
                     <td style="font-size: 7pt; text-align: left; line-height: 1.3;">
                         @if($agr->official_no)
-                            <div><strong style="color: #0f766e;">RSUD:</strong><br><span style="font-family: monospace;">{{ $agr->official_no }}</span></div>
+                            <div><strong style="color: #0f766e;">RSD:</strong><br><span style="font-family: monospace;">{{ $agr->official_no }}</span></div>
                         @endif
                         @if($agr->partner_official_no)
                             <div style="margin-top: 3px;"><strong style="color: #4338ca;">Mitra:</strong><br><span style="font-family: monospace;">{{ $agr->partner_official_no }}</span></div>

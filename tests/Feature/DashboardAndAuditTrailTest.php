@@ -98,7 +98,7 @@ class DashboardAndAuditTrailTest extends TestCase
         $response->assertSee('Funnel 6 Tahap MoU');
         $response->assertSee('MoU Dalam Proses Telaah');
         $response->assertSee('MoU Aktif Segera Berakhir');
-        $response->assertSee('RSUD: HK.01/RSUD/ACT-30/2026');
+        $response->assertSee('RSD: HK.01/RSUD/ACT-30/2026');
         $response->assertSee('Mitra: MITRA/DASH/002/2026');
     }
 

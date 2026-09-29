@@ -39,7 +39,7 @@
                     Mitra yang Anda pilih saat ini telah memiliki dokumen MoU <strong x-text="duplicateWarning ? duplicateWarning.reference_no : ''"></strong>
                     <template x-if="duplicateWarning && (duplicateWarning.official_no || duplicateWarning.partner_official_no)">
                         <span class="font-mono font-bold">
-                            (<template x-if="duplicateWarning.official_no"><span class="text-teal-950">RSUD: <span x-text="duplicateWarning.official_no"></span></span></template><template x-if="duplicateWarning.official_no && duplicateWarning.partner_official_no"><span> | </span></template><template x-if="duplicateWarning.partner_official_no"><span class="text-indigo-950">Mitra: <span x-text="duplicateWarning.partner_official_no"></span></span></template>)
+                            (<template x-if="duplicateWarning.official_no"><span class="text-teal-950">RSD: <span x-text="duplicateWarning.official_no"></span></span></template><template x-if="duplicateWarning.official_no && duplicateWarning.partner_official_no"><span> | </span></template><template x-if="duplicateWarning.partner_official_no"><span class="text-indigo-950">Mitra: <span x-text="duplicateWarning.partner_official_no"></span></span></template>)
                         </span>
                     </template>: 
                     "<span x-text="duplicateWarning ? duplicateWarning.title : ''"></span>" 
@@ -94,7 +94,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Unit Pengusung Internal RSUD <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Unit Pengusung Internal RSD <span class="text-rose-500">*</span></label>
                         <select name="department_id" required 
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-hidden focus:border-teal-600">
                             <option value="">-- Pilih Bagian / Bidang Pengusung --</option>

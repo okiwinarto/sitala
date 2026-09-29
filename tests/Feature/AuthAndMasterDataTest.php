@@ -92,7 +92,7 @@ class AuthAndMasterDataTest extends TestCase
         $user = User::where('email', 'humas@rsudsidawangi.id')->first();
 
         $response = $this->actingAs($user)->put('/profile', [
-            'name' => 'Staf Humas Senior RSUD',
+            'name' => 'Staf Humas Senior RSD',
             'position' => 'Koordinator Kemitraan Strategis',
             'phone_wa' => '089988776655',
             'telegram_chat_id' => '987654321',
@@ -101,7 +101,7 @@ class AuthAndMasterDataTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
-            'name' => 'Staf Humas Senior RSUD',
+            'name' => 'Staf Humas Senior RSD',
             'phone_wa' => '089988776655',
         ]);
     }

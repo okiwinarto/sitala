@@ -280,7 +280,7 @@ class AgreementLifecycleTest extends TestCase
         $this->assertEquals('aktif', $agreement->status);
         $this->assertEquals('045/MoU/RSUD/2026', $agreement->official_no);
         $this->assertEquals('112/DIR/MITRA/2026', $agreement->partner_official_no);
-        $this->assertEquals('RSUD: 045/MoU/RSUD/2026 | Mitra: 112/DIR/MITRA/2026', $agreement->fullOfficialNumbers());
+        $this->assertEquals('RSD: 045/MoU/RSUD/2026 | Mitra: 112/DIR/MITRA/2026', $agreement->fullOfficialNumbers());
         $this->assertTrue($agreement->is_auto_renewal);
         $this->assertNotNull($agreement->end_date);
         $this->assertEquals(1, $agreement->documents()->where('category', 'signed_mou')->count());

@@ -254,7 +254,7 @@ class ActiveAgreementsAndImportTest extends TestCase
         $this->assertNotNull($mou);
         $this->assertEquals('PKL/POLTEK/2026/01', $mou->partner_official_no);
         $this->assertEquals('aktif', $mou->status);
-        $this->assertEquals('RSUD: 091/MoU/RSUD/2026 | Mitra: PKL/POLTEK/2026/01', $mou->fullOfficialNumbers());
+        $this->assertEquals('RSD: 091/MoU/RSUD/2026 | Mitra: PKL/POLTEK/2026/01', $mou->fullOfficialNumbers());
     }
 
     /**

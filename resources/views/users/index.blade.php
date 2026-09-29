@@ -91,7 +91,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-xs font-semibold text-slate-700">
-                            {{ $u->department ? $u->department->name : 'Seluruh RSUD / Pimpinan' }}
+                            {{ $u->department ? $u->department->name : 'Seluruh RSD / Pimpinan' }}
                         </td>
                         <td class="px-6 py-4 text-xs">
                             <div class="space-y-0.5">

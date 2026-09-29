@@ -29,7 +29,7 @@
         <div class="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Email Resmi</span>
             <div class="mt-2 text-2xl font-black text-sky-600">{{ $countEmail }}</div>
-            <p class="text-[10px] text-slate-400 mt-0.5">SMTP RSUD</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">SMTP RSD</p>
         </div>
 
         <div class="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs">

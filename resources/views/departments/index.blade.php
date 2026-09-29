@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Unit Pengusung RSUD')
+@section('title', 'Unit Pengusung RSD')
 @section('page-title', 'Unit Pengusung (Departemen)')
 @section('page-subtitle', 'Daftar bidang, bagian, dan instalasi pemilik inisiatif kerja sama di RSD Sidawangi')
 

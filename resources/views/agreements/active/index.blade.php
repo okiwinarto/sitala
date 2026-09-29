@@ -214,7 +214,7 @@
                             <td class="py-3.5 px-4 max-w-xs">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100 text-[11px]" title="No. Resmi RSD Sidawangi">
-                                        RSUD: {{ $agr->official_no ?: $agr->reference_no }}
+                                        RSD: {{ $agr->official_no ?: $agr->reference_no }}
                                     </span>
                                     @if($agr->partner_official_no)
                                         <span class="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 text-[11px]" title="No. Resmi Mitra">

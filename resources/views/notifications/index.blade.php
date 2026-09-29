@@ -72,7 +72,7 @@
                                     </span>
                                     @if($notif->agreement->official_no)
                                         <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 border border-teal-200">
-                                            RSUD: {{ $notif->agreement->official_no }}
+                                            RSD: {{ $notif->agreement->official_no }}
                                         </span>
                                     @endif
                                     @if($notif->agreement->partner_official_no)

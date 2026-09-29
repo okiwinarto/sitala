@@ -123,7 +123,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Unit Pengusung (Bagian)</label>
                 <select name="department_id" class="w-full text-xs rounded-xl border border-slate-200 px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
-                    <option value="">Semua Bagian (Seluruh RSUD)</option>
+                    <option value="">Semua Bagian (Seluruh RSD)</option>
                     @foreach($departments as $dept)
                         <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
                             {{ $dept->name }} ({{ $dept->code }})
@@ -215,7 +215,7 @@
         </form>
     </div>
 
-    <!-- 4. Sebaran per Unit Pengusung (Jika melihat seluruh RSUD) -->
+    <!-- 4. Sebaran per Unit Pengusung (Jika melihat seluruh RSD) -->
     @if(!$selectedDepartment && $byDepartment->count() > 0)
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">

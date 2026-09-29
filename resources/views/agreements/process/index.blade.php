@@ -119,7 +119,7 @@
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="font-mono font-bold text-teal-700">{{ $item->reference_no }}</span>
                                     @if($item->official_no)
-                                        <span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200" title="No. Resmi RSUD">RS: {{ $item->official_no }}</span>
+                                        <span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200" title="No. Resmi RSD">RS: {{ $item->official_no }}</span>
                                     @endif
                                     @if($item->partner_official_no)
                                         <span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" title="No. Resmi Mitra">Mitra: {{ $item->partner_official_no }}</span>
@@ -212,7 +212,7 @@
                                 <span class="font-mono text-xs font-bold text-teal-700">{{ $item->reference_no }}</span>
                                 @if($item->official_no)
                                     <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
-                                        RSUD: {{ $item->official_no }}
+                                        RSD: {{ $item->official_no }}
                                     </span>
                                 @endif
                                 @if($item->partner_official_no)

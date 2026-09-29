@@ -132,6 +132,16 @@
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($item->agreement)
+                                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                        <span class="font-mono text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-100">
+                                            RSUD: {{ $item->agreement->official_no ?: $item->agreement->reference_no }}
+                                        </span>
+                                        @if($item->agreement->partner_official_no)
+                                            <span class="font-mono text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
+                                                Mitra: {{ $item->agreement->partner_official_no }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     <a href="{{ route('agreements.show', $item->agreement) }}" class="font-bold text-slate-800 hover:text-teal-700 line-clamp-1 block" title="Buka Detail MoU Induk">
                                         {{ $item->agreement->title }}
                                     </a>

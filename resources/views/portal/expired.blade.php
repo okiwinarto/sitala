@@ -26,6 +26,12 @@
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-600 space-y-2 mb-6">
             <p><strong>Judul MoU:</strong> {{ $agreement->title }}</p>
             <p><strong>No. Registrasi:</strong> {{ $agreement->reference_no }}</p>
+            @if($agreement->official_no)
+                <p><strong>No. Resmi RSUD:</strong> {{ $agreement->official_no }}</p>
+            @endif
+            @if($agreement->partner_official_no)
+                <p><strong>No. Resmi Mitra:</strong> {{ $agreement->partner_official_no }}</p>
+            @endif
             <p><strong>Unit Pengusung:</strong> {{ $agreement->department->name }}</p>
         </div>
 

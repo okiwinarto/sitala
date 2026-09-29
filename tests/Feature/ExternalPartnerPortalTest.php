@@ -48,6 +48,8 @@ class ExternalPartnerPortalTest extends TestCase
 
         $this->agreement = Agreement::create([
             'reference_no' => 'TALA/2026/0099',
+            'official_no' => '045/MoU/UGJ/2026',
+            'partner_official_no' => 'UGJ/FK/2026/01',
             'title' => 'Kerja Sama Pendidikan Klinik Mahasiswa Kedokteran',
             'partner_id' => $this->partner->id,
             'department_id' => $this->department->id,
@@ -72,6 +74,10 @@ class ExternalPartnerPortalTest extends TestCase
         $response->assertSee('RSUD SIDAWANGI');
         $response->assertSee($this->agreement->title);
         $response->assertSee($this->partner->name);
+        $response->assertSee('No. RSUD:');
+        $response->assertSee('045/MoU/UGJ/2026');
+        $response->assertSee('No. Mitra:');
+        $response->assertSee('UGJ/FK/2026/01');
     }
 
     public function test_portal_returns_404_for_invalid_token(): void
@@ -91,6 +97,10 @@ class ExternalPartnerPortalTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Tautan Telah Kedaluwarsa');
+        $response->assertSee('No. Resmi RSUD:');
+        $response->assertSee('045/MoU/UGJ/2026');
+        $response->assertSee('No. Resmi Mitra:');
+        $response->assertSee('UGJ/FK/2026/01');
     }
 
     public function test_external_partner_can_upload_document_via_magic_link(): void

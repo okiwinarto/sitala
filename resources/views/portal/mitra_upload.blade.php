@@ -78,9 +78,21 @@
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
                         {{ $agreement->category }}
                     </span>
-                    <span class="text-xs font-mono text-slate-500 font-medium">
-                        No. Registrasi: <strong class="text-slate-800">{{ $agreement->reference_no }}</strong>
-                    </span>
+                    <div class="flex items-center gap-2 flex-wrap text-xs font-mono">
+                        <span class="text-slate-500 font-medium">
+                            No. Registrasi: <strong class="text-slate-800">{{ $agreement->reference_no }}</strong>
+                        </span>
+                        @if($agreement->official_no)
+                            <span class="text-teal-800 font-medium bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                                No. RSUD: <strong>{{ $agreement->official_no }}</strong>
+                            </span>
+                        @endif
+                        @if($agreement->partner_official_no)
+                            <span class="text-indigo-800 font-medium bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                                No. Mitra: <strong>{{ $agreement->partner_official_no }}</strong>
+                            </span>
+                        @endif
+                    </div>
                 </div>
 
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug mb-3">

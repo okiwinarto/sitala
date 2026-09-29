@@ -46,6 +46,8 @@ class PksManagementTest extends TestCase
 
         $this->agreement = Agreement::create([
             'reference_no' => 'TALA/2026/0100',
+            'official_no' => '045/MoU/RSUD-KF/2026',
+            'partner_official_no' => 'KF/DIR/2026/088',
             'title' => 'MoU Penyediaan Obat dan Perbekalan Farmasi',
             'partner_id' => $this->partner->id,
             'department_id' => $this->department->id,
@@ -73,9 +75,11 @@ class PksManagementTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('pks.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Perjanjian Kerja Sama (PKS) Teknis');
+        $response->assertSee('Rekapitulasi Perjanjian Kerja Sama (PKS)');
         $response->assertSee('PKS/FAR/2026/001');
         $response->assertSee('PKS Pengadaan Obat Generik Triwulan I');
+        $response->assertSee('RSUD: 045/MoU/RSUD-KF/2026');
+        $response->assertSee('Mitra: KF/DIR/2026/088');
     }
 
     public function test_can_create_pks_under_agreement(): void

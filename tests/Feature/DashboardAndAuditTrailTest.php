@@ -59,6 +59,7 @@ class DashboardAndAuditTrailTest extends TestCase
         Agreement::create([
             'reference_no' => 'TALA/DASH/002',
             'official_no' => 'HK.01/RSUD/ACT-30/2026',
+            'partner_official_no' => 'MITRA/DASH/002/2026',
             'title' => 'MoU Aktif Segera Berakhir',
             'partner_id' => $this->partner->id,
             'department_id' => $this->department->id,
@@ -97,6 +98,8 @@ class DashboardAndAuditTrailTest extends TestCase
         $response->assertSee('Funnel 6 Tahap MoU');
         $response->assertSee('MoU Dalam Proses Telaah');
         $response->assertSee('MoU Aktif Segera Berakhir');
+        $response->assertSee('RSUD: HK.01/RSUD/ACT-30/2026');
+        $response->assertSee('Mitra: MITRA/DASH/002/2026');
     }
 
     public function test_dashboard_filters_action_queue_for_legal_and_pimpinan(): void

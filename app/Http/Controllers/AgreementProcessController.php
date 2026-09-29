@@ -116,6 +116,8 @@ class AgreementProcessController extends Controller
                 'agreement' => [
                     'id' => $duplicate->id,
                     'reference_no' => $duplicate->reference_no,
+                    'official_no' => $duplicate->official_no,
+                    'partner_official_no' => $duplicate->partner_official_no,
                     'title' => $duplicate->title,
                     'status' => $duplicate->status,
                     'stage' => $duplicate->stage_name,

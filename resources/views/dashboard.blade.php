@@ -256,10 +256,20 @@
                         @endphp
                         <div class="py-3.5 flex items-start justify-between gap-4">
                             <div class="space-y-1">
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 text-slate-700 font-mono">
                                         {{ $item->reference_no }}
                                     </span>
+                                    @if($item->official_no)
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                            RSUD: {{ $item->official_no }}
+                                        </span>
+                                    @endif
+                                    @if($item->partner_official_no)
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            Mitra: {{ $item->partner_official_no }}
+                                        </span>
+                                    @endif
                                     <span class="text-xs font-semibold text-slate-500 truncate max-w-[150px]">
                                         {{ $item->partner?->name }}
                                     </span>
@@ -324,7 +334,17 @@
                             $daysLeft = $item->remainingDays();
                         @endphp
                         <div class="py-3 flex items-center justify-between gap-4">
-                            <div class="space-y-0.5 min-w-0">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-100">
+                                        RSUD: {{ $item->official_no ?: $item->reference_no }}
+                                    </span>
+                                    @if($item->partner_official_no)
+                                        <span class="font-mono text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
+                                            Mitra: {{ $item->partner_official_no }}
+                                        </span>
+                                    @endif
+                                </div>
                                 <h4 class="text-xs font-bold text-slate-900 truncate">
                                     <a href="{{ route('agreements.show', $item) }}" class="hover:text-teal-700">
                                         {{ $item->title }}

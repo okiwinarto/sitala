@@ -66,9 +66,21 @@
                             <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{{ $notif->message }}</p>
 
                             @if($notif->agreement)
-                                <div class="pt-1.5 flex items-center gap-2">
-                                    <span class="text-[11px] text-slate-400 font-mono">Terkait: {{ $notif->agreement->reference_no }}</span>
-                                    <a href="{{ route('agreements.show', $notif->agreement) }}" class="text-xs font-bold text-teal-700 hover:text-teal-900 underline">
+                                <div class="pt-1.5 flex items-center gap-2 flex-wrap">
+                                    <span class="text-[11px] text-slate-500 font-mono">
+                                        Terkait: <strong>{{ $notif->agreement->reference_no }}</strong>
+                                    </span>
+                                    @if($notif->agreement->official_no)
+                                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 border border-teal-200">
+                                            RSUD: {{ $notif->agreement->official_no }}
+                                        </span>
+                                    @endif
+                                    @if($notif->agreement->partner_official_no)
+                                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                            Mitra: {{ $notif->agreement->partner_official_no }}
+                                        </span>
+                                    @endif
+                                    <a href="{{ route('agreements.show', $notif->agreement) }}" class="text-xs font-bold text-teal-700 hover:text-teal-900 underline ml-auto">
                                         Buka Naskah MoU →
                                     </a>
                                 </div>

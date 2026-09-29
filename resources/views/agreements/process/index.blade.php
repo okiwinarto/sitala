@@ -116,9 +116,17 @@
                             @endif
 
                             <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-                                <span class="font-mono font-bold text-teal-700">{{ $item->reference_no }}</span>
-                                <span class="text-[10px] {{ $isStalled ? 'text-rose-600 font-bold' : 'text-slate-400' }}">
-                                    {{ $daysInStage }} hari di tahap ini
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono font-bold text-teal-700">{{ $item->reference_no }}</span>
+                                    @if($item->official_no)
+                                        <span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200" title="No. Resmi RSUD">RS: {{ $item->official_no }}</span>
+                                    @endif
+                                    @if($item->partner_official_no)
+                                        <span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" title="No. Resmi Mitra">Mitra: {{ $item->partner_official_no }}</span>
+                                    @endif
+                                </div>
+                                <span class="text-[10px] shrink-0 {{ $isStalled ? 'text-rose-600 font-bold' : 'text-slate-400' }}">
+                                    {{ $daysInStage }}h
                                 </span>
                             </div>
 
@@ -159,7 +167,15 @@
         <div x-show="openCancelled" x-cloak class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
             @foreach($kanbanColumns['batal'] as $cancelled)
                 <a href="{{ route('agreements.show', $cancelled) }}" class="bg-white p-3 rounded-xl border border-slate-200 hover:border-teal-400 block text-xs">
-                    <span class="font-mono font-bold text-slate-400">{{ $cancelled->reference_no }}</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-mono font-bold text-slate-400">{{ $cancelled->reference_no }}</span>
+                        @if($cancelled->official_no)
+                            <span class="text-[9px] font-mono px-1 py-0.2 rounded bg-slate-100 text-slate-600">RS: {{ $cancelled->official_no }}</span>
+                        @endif
+                        @if($cancelled->partner_official_no)
+                            <span class="text-[9px] font-mono px-1 py-0.2 rounded bg-indigo-50 text-indigo-700">Mitra: {{ $cancelled->partner_official_no }}</span>
+                        @endif
+                    </div>
                     <p class="font-bold text-slate-800 line-clamp-1 mt-0.5">{{ $cancelled->title }}</p>
                     <p class="text-[11px] text-rose-600 mt-1 italic line-clamp-1">Alasan: {{ $cancelled->cancellation_reason ?: '-' }}</p>
                 </a>
@@ -192,7 +208,19 @@
                     @endphp
                     <tr class="hover:bg-slate-50/50 transition-colors {{ $isStalled ? 'bg-amber-50/40' : '' }}">
                         <td class="px-6 py-4">
-                            <span class="font-mono text-xs font-bold text-teal-700">{{ $item->reference_no }}</span>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-mono text-xs font-bold text-teal-700">{{ $item->reference_no }}</span>
+                                @if($item->official_no)
+                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+                                        RSUD: {{ $item->official_no }}
+                                    </span>
+                                @endif
+                                @if($item->partner_official_no)
+                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                        Mitra: {{ $item->partner_official_no }}
+                                    </span>
+                                @endif
+                            </div>
                             <a href="{{ route('agreements.show', $item) }}" class="font-bold text-slate-900 hover:text-teal-700 block transition-colors mt-0.5">
                                 {{ $item->title }}
                             </a>

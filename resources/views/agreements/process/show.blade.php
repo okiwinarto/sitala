@@ -1,7 +1,21 @@
 @extends('layouts.app')
 
 @section('title', $agreement->reference_no . ' - ' . $agreement->title)
-@section('page-title', $agreement->reference_no)
+@section('page-title')
+    <div class="flex items-center gap-2 flex-wrap">
+        <span>{{ $agreement->reference_no }}</span>
+        @if($agreement->official_no)
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200" title="Nomor Resmi RSUD Sidawangi">
+                RSUD: {{ $agreement->official_no }}
+            </span>
+        @endif
+        @if($agreement->partner_official_no)
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200" title="Nomor Resmi Mitra">
+                Mitra: {{ $agreement->partner_official_no }}
+            </span>
+        @endif
+    </div>
+@endsection
 @section('page-subtitle', $agreement->title)
 
 @section('content')
@@ -751,6 +765,26 @@
                 <p class="text-sm font-bold text-slate-800">{{ $agreement->creator ? $agreement->creator->name : 'Humas RSUD' }}</p>
                 <p class="text-xs text-slate-500">Inisiator Berkas Kerja Sama</p>
             </div>
+
+            @if($agreement->official_no || $agreement->partner_official_no)
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Nomor Resmi Dokumen</h5>
+                <div class="space-y-2">
+                    @if($agreement->official_no)
+                        <div class="p-2.5 rounded-xl bg-teal-50/60 border border-teal-100">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 block">No. Resmi RSUD Sidawangi</span>
+                            <span class="text-xs font-mono font-bold text-teal-900 mt-0.5 block">{{ $agreement->official_no }}</span>
+                        </div>
+                    @endif
+                    @if($agreement->partner_official_no)
+                        <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 block">No. Resmi MoU Mitra</span>
+                            <span class="text-xs font-mono font-bold text-indigo-900 mt-0.5 block">{{ $agreement->partner_official_no }}</span>
+                        </div>
+                    @endif
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 

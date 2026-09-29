@@ -36,7 +36,12 @@
             <div>
                 <h4 class="font-bold text-sm text-amber-950">Peringatan: Potensi Duplikasi Kerja Sama</h4>
                 <p class="text-xs text-amber-800 mt-1">
-                    Mitra yang Anda pilih saat ini telah memiliki dokumen MoU <strong x-text="duplicateWarning ? duplicateWarning.reference_no : ''"></strong>: 
+                    Mitra yang Anda pilih saat ini telah memiliki dokumen MoU <strong x-text="duplicateWarning ? duplicateWarning.reference_no : ''"></strong>
+                    <template x-if="duplicateWarning && (duplicateWarning.official_no || duplicateWarning.partner_official_no)">
+                        <span class="font-mono font-bold">
+                            (<template x-if="duplicateWarning.official_no"><span class="text-teal-950">RSUD: <span x-text="duplicateWarning.official_no"></span></span></template><template x-if="duplicateWarning.official_no && duplicateWarning.partner_official_no"><span> | </span></template><template x-if="duplicateWarning.partner_official_no"><span class="text-indigo-950">Mitra: <span x-text="duplicateWarning.partner_official_no"></span></span></template>)
+                        </span>
+                    </template>: 
                     "<span x-text="duplicateWarning ? duplicateWarning.title : ''"></span>" 
                     dengan status <strong x-text="duplicateWarning ? duplicateWarning.status.toUpperCase() : ''"></strong> 
                     (Tahap: <span x-text="duplicateWarning ? duplicateWarning.stage : ''"></span>).

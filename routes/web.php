@@ -102,6 +102,13 @@ Route::middleware('auth')->group(function () {
         Route::match(['get', 'post'], '/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('read');
     });
 
+    // Laporan & Rekapitulasi MoU (Excel & PDF)
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
+        Route::get('/excel', [\App\Http\Controllers\ReportController::class, 'exportExcel'])->name('excel');
+        Route::get('/pdf', [\App\Http\Controllers\ReportController::class, 'exportPdf'])->name('pdf');
+    });
+
     // System Logs & Settings (Admin TI)
     Route::prefix('logs')->name('logs.')->group(function () {
         Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity');

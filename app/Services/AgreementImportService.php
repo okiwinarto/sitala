@@ -204,7 +204,7 @@ class AgreementImportService
             $isLegacy = count($cleanRow) <= 12 && (!empty($cleanRow[6]) && preg_match('/^\d{4}/', (string)$cleanRow[6]));
 
             $partnerName = $cleanRow[1] ?? null;
-            $partnerCat = strtolower($cleanRow[2] ?? 'umum');
+            $partnerCat = self::normalizePartnerCategory($cleanRow[2] ?? null, $cleanRow[1] ?? null);
             $deptCode = $cleanRow[3] ?? null;
             $title = $cleanRow[4] ?? null;
             $officialNo = $cleanRow[5] ?? null;
@@ -283,7 +283,7 @@ class AgreementImportService
                 $validRows[] = [
                     'row' => $rowNum,
                     'partner_name' => $partnerName,
-                    'partner_category' => $partnerCat ?: 'umum',
+                    'partner_category' => $partnerCat,
                     'department_code' => $deptCode,
                     'title' => $title,
                     'official_no' => $officialNo,
@@ -325,8 +325,8 @@ class AgreementImportService
                 } else {
                     $partner = Partner::create([
                         'name' => $row['partner_name'],
-                        'category' => in_array($row['partner_category'], ['pendidikan', 'faskes', 'vendor', 'pemerintahan', 'umum']) ? $row['partner_category'] : 'umum',
-                        'is_active' => true,
+                        'category' => self::normalizePartnerCategory($row['partner_category'] ?? null, $row['partner_name']),
+                        'status' => 'aktif',
                     ]);
                     $partners[$normalizedPartnerName] = $partner;
                 }
@@ -403,4 +403,50 @@ class AgreementImportService
             return $importedCount;
         });
     }
+
+    /**
+     * Normalisasi kategori mitra agar sesuai standar master sistem.
+     */
+    public static function normalizePartnerCategory(?string $category, ?string $partnerName = null): string
+    {
+        $cat = strtolower(trim((string)$category));
+
+        if ($cat !== '') {
+            if (in_array($cat, ['pendidikan', 'kampus', 'universitas', 'sekolah', 'poltekkes', 'akademik', 'fakultas', 'institut'])) {
+                return 'pendidikan';
+            }
+            if (in_array($cat, ['faskes', 'rs', 'rsud', 'rsd', 'rumah sakit', 'klinik', 'puskesmas', 'lab', 'laboratorium', 'apotek', 'kesehatan'])) {
+                return 'faskes';
+            }
+            if (in_array($cat, ['vendor', 'penyedia', 'suplier', 'supplier', 'perusahaan', 'pt', 'cv', 'distributor'])) {
+                return 'vendor';
+            }
+            if (in_array($cat, ['pemerintah', 'pemerintahan', 'dinas', 'kementerian', 'pemda', 'pemprov', 'pemkab', 'pemkot'])) {
+                return 'pemerintah';
+            }
+            if (in_array($cat, ['lainnya', 'lain-lain', 'swasta', 'yayasan', 'organisasi', 'komunitas'])) {
+                return 'lainnya';
+            }
+        }
+
+        // Heuristik deteksi dari nama mitra jika kategori umum / kosong
+        if ($partnerName) {
+            $nameLower = strtolower($partnerName);
+            if (preg_match('/\b(rs|rsd|rsud|rumah sakit|klinik|puskesmas|faskes|lab|laboratorium|apotek)\b/i', $nameLower)) {
+                return 'faskes';
+            }
+            if (preg_match('/\b(universitas|poltekkes|akademi|sekolah|stikes|kampus|fakultas|institut)\b/i', $nameLower)) {
+                return 'pendidikan';
+            }
+            if (preg_match('/\b(pt|cv|pt\.|cv\.|distributor|pharma|trading|teknologi|solusindo)\b/i', $nameLower)) {
+                return 'vendor';
+            }
+            if (preg_match('/\b(dinas|kementerian|pemda|pemprov|badan|balai)\b/i', $nameLower)) {
+                return 'pemerintah';
+            }
+        }
+
+        return 'lainnya';
+    }
 }
+

@@ -125,7 +125,7 @@
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">C</td>
                             <td class="py-2.5 px-3 font-semibold text-slate-800">Kategori Mitra</td>
                             <td class="py-2.5 px-3 text-slate-400">Opsional</td>
-                            <td class="py-2.5 px-3 text-slate-600"><code>pendidikan</code>, <code>faskes</code>, <code>vendor</code>, <code>pemerintahan</code>, atau <code>umum</code></td>
+                            <td class="py-2.5 px-3 text-slate-600"><code>faskes</code>, <code>pendidikan</code>, <code>vendor</code>, <code>pemerintah</code>, atau <code>lainnya</code> (bisa juga diisi <code>umum</code>/<code>pemerintahan</code>)</td>
                         </tr>
                         <tr>
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">D</td>

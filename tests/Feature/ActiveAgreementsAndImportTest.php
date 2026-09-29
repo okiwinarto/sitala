@@ -256,4 +256,28 @@ class ActiveAgreementsAndImportTest extends TestCase
         $this->assertEquals('aktif', $mou->status);
         $this->assertEquals('RSUD: 091/MoU/RSUD/2026 | Mitra: PKL/POLTEK/2026/01', $mou->fullOfficialNumbers());
     }
+
+    /**
+     * Test impor massal dengan kategori 'umum' dan mitra baru tidak menyebabkan warning truncated column.
+     */
+    public function test_can_bulk_import_with_category_umum_and_partner_creation(): void
+    {
+        $this->actingAs($this->humas);
+
+        $csvData = "No,Nama Mitra,Kategori Mitra,Kode Unit Pengusung,Judul Kerja Sama,Nomor Resmi MoU RSD Sidawangi,Nomor Resmi MoU Mitra,Tanggal Mulai,Tanggal Berakhir,Durasi (Bulan),Auto Renewal,Masa Sanggah Hari,Ruang Lingkup\n";
+        $csvData .= "1,RSD Gunung Jati,umum,DIKLAT,Kerja Sama Rujukan Pasien,099/MoU/RSD/2026,112/GJ/2026,2026-01-01,2028-01-01,24,YA,30,Pelayanan kesehatan rujukan\n";
+
+        $file = UploadedFile::fake()->createWithContent('data_rsd_gunung_jati.csv', $csvData);
+
+        $res = $this->post(route('agreements.import.process'), [
+            'file' => $file,
+        ]);
+
+        $res->assertRedirect(route('agreements.active'));
+        $res->assertSessionHas('success');
+
+        $partner = Partner::where('name', 'RSD Gunung Jati')->first();
+        $this->assertNotNull($partner);
+        $this->assertEquals('faskes', $partner->category);
+    }
 }

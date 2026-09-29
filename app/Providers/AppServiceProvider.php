@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Agreement::class, AgreementPolicy::class);
         Gate::policy(AgreementDocument::class, AgreementDocumentPolicy::class);
 
+        \Carbon\Carbon::setLocale('id');
+        date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
+
         if (request()->server('HTTP_X_FORWARDED_PROTO') === 'https' || request()->header('x-forwarded-proto') === 'https') {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }

@@ -1156,17 +1156,45 @@
                 </div>
             </div>
 
-            <!-- Iframe PDF Content -->
-            <div class="flex-1 w-full bg-slate-950 relative">
+            <!-- Sub-bar bantuan cepat jika browser memblokir stream -->
+            <div class="px-5 py-1.5 bg-slate-950/80 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+                <span class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Pratinjau langsung aman (Secure PDF Stream). Tekan <strong>Esc</strong> untuk keluar.</span>
+                </span>
+                <span class="hidden sm:inline text-slate-500">
+                    Kendala tampilan? <a :href="pdfUrl" target="_blank" class="text-teal-400 hover:underline">Buka di Tab Baru</a> atau <a :href="pdfDownloadUrl" class="text-slate-300 hover:underline">Unduh Berkas</a>
+                </span>
+            </div>
+
+            <!-- PDF Viewer Content (Object + Iframe Fallback) -->
+            <div class="flex-1 w-full bg-slate-950 relative overflow-hidden">
                 <template x-if="pdfViewerOpen">
-                    <iframe :src="pdfUrl" 
-                            class="w-full h-full border-0 rounded-b-3xl bg-slate-950" 
-                            title="PDF Document Viewer">
-                        <div class="p-8 text-center text-slate-400">
-                            Peramban Anda tidak mendukung penampil PDF inline. Silakan 
-                            <a :href="pdfDownloadUrl" class="text-teal-400 underline font-bold">unduh berkas di sini</a>.
-                        </div>
-                    </iframe>
+                    <object :data="pdfUrl + '#toolbar=1&navpanes=0&scrollbar=1'" 
+                            type="application/pdf" 
+                            class="w-full h-full border-0 rounded-b-3xl bg-slate-950">
+                        <iframe :src="pdfUrl" 
+                                class="w-full h-full border-0 rounded-b-3xl bg-slate-950" 
+                                title="PDF Document Viewer">
+                            <div class="p-8 text-center text-slate-300 flex flex-col items-center justify-center h-full space-y-4">
+                                <div class="w-12 h-12 rounded-2xl bg-slate-800 text-teal-400 flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-white text-sm">Pratinjau PDF Tidak Dapat Dimuat di Dalam Bingkai</p>
+                                    <p class="text-xs text-slate-400 mt-1 max-w-md">Peramban Anda mungkin membatasi penampil PDF tertanam atau ekstensi unduhan sedang aktif.</p>
+                                </div>
+                                <div class="flex items-center gap-3 pt-2">
+                                    <a :href="pdfUrl" target="_blank" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-colors">
+                                        Buka di Tab Baru
+                                    </a>
+                                    <a :href="pdfDownloadUrl" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition-colors">
+                                        Unduh Berkas Asli
+                                    </a>
+                                </div>
+                            </div>
+                        </iframe>
+                    </object>
                 </template>
             </div>
         </div>

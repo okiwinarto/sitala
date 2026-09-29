@@ -14,6 +14,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
 
+// Portal Unggah Mandiri Mitra Eksternal (Magic Link - Akses Publik Tanpa Login)
+Route::get('/portal-mitra/{token}', [\App\Http\Controllers\ExternalPartnerPortalController::class, 'show'])->name('portal.mitra.show');
+Route::post('/portal-mitra/{token}/upload', [\App\Http\Controllers\ExternalPartnerPortalController::class, 'upload'])->name('portal.mitra.upload');
+
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -84,6 +88,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/{agreement}/reopen', [\App\Http\Controllers\AgreementProcessController::class, 'reopen'])->name('reopen');
         Route::post('/{agreement}/requirements/{requirement}/toggle', [\App\Http\Controllers\AgreementProcessController::class, 'toggleRequirement'])->name('requirements.toggle');
         
+        // Magic Link Mitra Eksternal (Fase 2)
+        Route::post('/{agreement}/magic-link/regenerate', [\App\Http\Controllers\AgreementProcessController::class, 'regenerateMagicLink'])->name('magic-link.regenerate');
+
+        // PKS Turunan (Fase 2)
+        Route::post('/{agreement}/pks', [\App\Http\Controllers\PksController::class, 'store'])->name('pks.store');
+
+        // Evaluasi Kemitraan Berkala & Pra-Perpanjangan (Fase 2)
+        Route::post('/{agreement}/evaluations', [\App\Http\Controllers\AgreementEvaluationController::class, 'store'])->name('evaluations.store');
+        Route::delete('/{agreement}/evaluations/{evaluation}', [\App\Http\Controllers\AgreementEvaluationController::class, 'destroy'])->name('evaluations.destroy');
+
         // Documents Management (Tahap 5)
         Route::post('/{agreement}/documents', [\App\Http\Controllers\AgreementDocumentController::class, 'store'])->name('documents.store');
         Route::post('/{agreement}/documents/upload', [\App\Http\Controllers\AgreementDocumentController::class, 'store'])->name('documents.upload');
@@ -92,6 +106,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{agreement}/documents/{document}', [\App\Http\Controllers\AgreementDocumentController::class, 'destroy'])->name('documents.destroy');
 
         Route::post('/{agreement}/comments', [\App\Http\Controllers\AgreementProcessController::class, 'storeComment'])->name('comments.store');
+    });
+
+    // Perjanjian Kerja Sama (PKS) Teknis (Fase 2)
+    Route::prefix('pks')->name('pks.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PksController::class, 'index'])->name('index');
+        Route::put('/{pk}', [\App\Http\Controllers\PksController::class, 'update'])->name('update');
+        Route::delete('/{pk}', [\App\Http\Controllers\PksController::class, 'destroy'])->name('destroy');
+        Route::get('/{pk}/download', [\App\Http\Controllers\PksController::class, 'download'])->name('download');
     });
 
     // In-App Notifications (Tahap 7)

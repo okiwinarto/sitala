@@ -36,6 +36,11 @@ class Agreement extends Model
         'cancellation_reason',
         'renewal_of_id',
         'created_by_id',
+        'guest_upload_token',
+        'guest_upload_token_created_at',
+        'guest_upload_token_expires_at',
+        'starkes_contract_type',
+        'starkes_compliance_notes',
     ];
 
     protected $casts = [
@@ -47,6 +52,8 @@ class Agreement extends Model
         'notice_period_days' => 'integer',
         'planned_duration_months' => 'integer',
         'stage_entered_at' => 'datetime',
+        'guest_upload_token_created_at' => 'datetime',
+        'guest_upload_token_expires_at' => 'datetime',
     ];
 
     // Relations
@@ -90,6 +97,21 @@ class Agreement extends Model
         return $this->hasMany(AgreementDocument::class);
     }
 
+    public function pks(): HasMany
+    {
+        return $this->hasMany(Pks::class)->orderBy('created_at', 'desc');
+    }
+
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(AgreementEvaluation::class)->orderBy('evaluation_date', 'desc');
+    }
+
+    public function latestEvaluation()
+    {
+        return $this->hasOne(AgreementEvaluation::class)->latestOfMany('evaluation_date');
+    }
+
     public function stageLogs(): HasMany
     {
         return $this->hasMany(AgreementStageLog::class)->orderBy('created_at', 'desc');
@@ -103,6 +125,58 @@ class Agreement extends Model
     public function reminders(): HasMany
     {
         return $this->hasMany(ReminderLog::class);
+    }
+
+    /**
+     * Generate or regenerate guest upload magic link token.
+     */
+    public function generateGuestUploadToken(int $validDays = 14): string
+    {
+        $token = bin2hex(random_bytes(24));
+        $this->update([
+            'guest_upload_token' => $token,
+            'guest_upload_token_created_at' => now(),
+            'guest_upload_token_expires_at' => now()->addDays($validDays),
+        ]);
+
+        return $token;
+    }
+
+    /**
+     * Check if guest upload token exists and is not expired.
+     */
+    public function isGuestUploadTokenValid(): bool
+    {
+        if (empty($this->guest_upload_token)) {
+            return false;
+        }
+
+        if ($this->guest_upload_token_expires_at && $this->guest_upload_token_expires_at->isPast()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get or create guest upload token.
+     */
+    public function getOrCreateGuestUploadToken(): string
+    {
+        if ($this->isGuestUploadTokenValid()) {
+            return $this->guest_upload_token;
+        }
+
+        return $this->generateGuestUploadToken();
+    }
+
+    public function getStarkesTypeLabelAttribute(): string
+    {
+        return match ($this->starkes_contract_type) {
+            'klinis' => 'Kontrak Klinis (Pelayanan Medis/Pasien)',
+            'manajemen' => 'Kontrak Manajemen (Operasional/Umum)',
+            default => 'Lainnya / Non-Klasifikasi',
+        };
     }
 
     // Helper methods

@@ -21,11 +21,14 @@ class AgreementDocument extends Model
         'mime_type',
         'version',
         'uploaded_by_id',
+        'is_external_upload',
+        'uploader_note',
     ];
 
     protected $casts = [
         'file_size' => 'integer',
         'version' => 'integer',
+        'is_external_upload' => 'boolean',
     ];
 
     public function agreement(): BelongsTo

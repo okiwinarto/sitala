@@ -66,16 +66,28 @@ class AgreementReportService
             });
         }
 
-        // Ambil seluruh data hasil filter
-        $agreements = $query->get();
+        // Filter Klasifikasi Akreditasi STARKES (Fase 2)
+        if (!empty($filters['starkes_type']) && $filters['starkes_type'] !== 'all') {
+            $query->where('starkes_contract_type', $filters['starkes_type']);
+        }
 
-        // Kalkulasi Statistik Ringkasan
+        // Ambil seluruh data hasil filter dengan relasi evaluations dan pks
+        $agreements = $query->with(['evaluations', 'pks'])->get();
+
+        $evaluatedCount = $agreements->filter(fn ($a) => $a->evaluations->isNotEmpty())->count();
+
+        // Kalkulasi Statistik Ringkasan & STARKES
         $stats = [
             'total' => $agreements->count(),
             'aktif' => $agreements->where('status', 'aktif')->count(),
             'proses' => $agreements->where('status', 'proses')->count(),
             'batal' => $agreements->where('status', 'batal')->count(),
             'kedaluwarsa' => $agreements->where('status', 'kedaluwarsa')->count(),
+            'starkes_klinis' => $agreements->where('starkes_contract_type', 'klinis')->count(),
+            'starkes_manajemen' => $agreements->where('starkes_contract_type', 'manajemen')->count(),
+            'evaluated_count' => $evaluatedCount,
+            'not_evaluated_count' => $agreements->count() - $evaluatedCount,
+            'total_pks' => $agreements->sum(fn ($a) => $a->pks->count()),
         ];
 
         // Sebaran per Unit Pengusung

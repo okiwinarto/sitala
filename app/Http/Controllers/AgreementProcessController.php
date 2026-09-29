@@ -165,6 +165,8 @@ class AgreementProcessController extends Controller
             'pic',
             'requirements.fulfilledBy',
             'documents.uploader',
+            'pks.department',
+            'evaluations.evaluator',
             'stageLogs.actor',
             'comments.user',
             'renewalOf',
@@ -172,8 +174,9 @@ class AgreementProcessController extends Controller
 
         $gate = AgreementStageService::evaluateGate($agreement);
         $stalledThreshold = (int) Setting::get('stalled_threshold_days', 14);
+        $departments = Department::orderBy('name')->get();
 
-        return view('agreements.process.show', compact('agreement', 'gate', 'stalledThreshold'));
+        return view('agreements.process.show', compact('agreement', 'gate', 'stalledThreshold', 'departments'));
     }
 
     /**
@@ -370,5 +373,25 @@ class AgreementProcessController extends Controller
         ActivityLog::log('comment.added', $agreement);
 
         return back()->with('success', 'Komentar diskusi berhasil ditambahkan.');
+    }
+
+    /**
+     * Regenerasi tautan magic link upload berkas mandiri untuk pihak mitra eksternal.
+     */
+    public function regenerateMagicLink(Request $request, Agreement $agreement): RedirectResponse
+    {
+        $days = (int) $request->input('valid_days', 14);
+        if ($days < 1 || $days > 90) {
+            $days = 14;
+        }
+
+        $token = $agreement->generateGuestUploadToken($days);
+
+        ActivityLog::log('magic_link.regenerated', $agreement, [
+            'valid_days' => $days,
+            'expires_at' => $agreement->guest_upload_token_expires_at,
+        ]);
+
+        return back()->with('success', "Tautan portal unggah mitra berhasil diperbarui (berlaku {$days} hari ke depan).");
     }
 }

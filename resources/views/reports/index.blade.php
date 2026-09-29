@@ -84,6 +84,38 @@
         </div>
     </div>
 
+    <!-- STARKES Compliance Indicator (Fase 2) -->
+    <div class="bg-gradient-to-r from-slate-900 to-teal-950 rounded-2xl p-4 text-white shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center font-bold text-xs shrink-0">
+                TKRS
+            </div>
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-teal-300">Kesiapan Akreditasi STARKES (TKRS 6 & 7)</h4>
+                <p class="text-xs text-slate-300 mt-0.5">Tata kelola kontrak klinis & manajemen serta audit pelaksanaan evaluasi berkala</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
+                <span class="text-slate-400 block text-[10px] uppercase font-bold">Kontrak Klinis</span>
+                <strong class="text-white text-sm">{{ $stats['starkes_klinis'] ?? 0 }}</strong>
+            </div>
+            <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
+                <span class="text-slate-400 block text-[10px] uppercase font-bold">Kontrak Manajemen</span>
+                <strong class="text-white text-sm">{{ $stats['starkes_manajemen'] ?? 0 }}</strong>
+            </div>
+            <div class="bg-emerald-500/20 px-3 py-1.5 rounded-xl border border-emerald-500/30">
+                <span class="text-emerald-300 block text-[10px] uppercase font-bold">Telah Dievaluasi Mutu</span>
+                <strong class="text-emerald-200 text-sm">{{ $stats['evaluated_count'] ?? 0 }}</strong>
+            </div>
+            <div class="bg-amber-500/20 px-3 py-1.5 rounded-xl border border-amber-500/30">
+                <span class="text-amber-300 block text-[10px] uppercase font-bold">Belum Evaluasi</span>
+                <strong class="text-amber-200 text-sm">{{ $stats['not_evaluated_count'] ?? 0 }}</strong>
+            </div>
+        </div>
+    </div>
+
     <!-- 3. Form Filter Interaktif -->
     <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
         <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -152,19 +184,29 @@
                        class="w-full text-xs rounded-xl border border-slate-200 px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
             </div>
 
+            <!-- Filter Klasifikasi STARKES -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Klasifikasi STARKES</label>
+                <select name="starkes_type" class="w-full text-xs rounded-xl border border-slate-200 px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                    <option value="all" {{ request('starkes_type') === 'all' ? 'selected' : '' }}>Semua Klasifikasi</option>
+                    <option value="klinis" {{ request('starkes_type') === 'klinis' ? 'selected' : '' }}>Kontrak Klinis (TKRS 6)</option>
+                    <option value="manajemen" {{ request('starkes_type') === 'manajemen' ? 'selected' : '' }}>Kontrak Manajemen (TKRS 7)</option>
+                </select>
+            </div>
+
             <!-- Pencarian Teks -->
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-1">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Pencarian Kata Kunci</label>
                 <div class="flex gap-2">
                     <input type="text" name="search" value="{{ request('search') }}" 
-                           placeholder="Cari nomor registrasi, nomor resmi, atau judul MoU..."
+                           placeholder="Cari nomor atau judul..."
                            class="flex-1 text-xs rounded-xl border border-slate-200 px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <span>Terapkan</span>
+                        <span>Filter</span>
                     </button>
-                    @if(request()->anyFilled(['department_id', 'status', 'category', 'partner_id', 'start_date', 'end_date', 'search']))
-                        <a href="{{ route('reports.index') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center" title="Reset Filter">
+                    @if(request()->anyFilled(['department_id', 'status', 'category', 'partner_id', 'start_date', 'end_date', 'starkes_type', 'search']))
+                        <a href="{{ route('reports.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center" title="Reset Filter">
                             ✕
                         </a>
                     @endif
@@ -240,7 +282,26 @@
                                 <a href="{{ route('agreements.show', $agr) }}" class="font-bold text-slate-900 hover:text-teal-700 transition-colors block leading-snug">
                                     {{ $agr->title }}
                                 </a>
-                                <span class="text-[10px] text-slate-400 block mt-0.5">{{ $agr->category }}</span>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    <span class="text-[10px] text-slate-400 mr-1">{{ $agr->category }}</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider {{ $agr->starkes_contract_type === 'klinis' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                                        {{ $agr->starkes_contract_type === 'klinis' ? 'STARKES Klinis' : 'STARKES Manajemen' }}
+                                    </span>
+                                    @if($agr->evaluations->isNotEmpty())
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Kepatuhan evaluasi berkala terpenuhi">
+                                            ✓ Ter-evaluasi ({{ $agr->evaluations->count() }}x)
+                                        </span>
+                                    @else
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200" title="Wajib evaluasi tahunan untuk STARKES">
+                                            Belum Evaluasi
+                                        </span>
+                                    @endif
+                                    @if($agr->pks->isNotEmpty())
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                            {{ $agr->pks->count() }} PKS
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
 
                             <!-- Mitra -->

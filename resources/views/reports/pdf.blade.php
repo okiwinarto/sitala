@@ -279,6 +279,17 @@
                     <td style="text-align: center; font-size: 7.5pt;">{{ $agr->official_no ?: '-' }}</td>
                     <td>
                         <strong>{{ $agr->title }}</strong>
+                        <div style="font-size: 6.5pt; color: #475569; margin-top: 2px;">
+                            STARKES: <strong>{{ strtoupper($agr->starkes_contract_type) }}</strong>
+                            @if($agr->evaluations->isNotEmpty())
+                                · <span style="color: #059669; font-weight: bold;">[Evaluasi Mutu: Terpenuhi]</span>
+                            @else
+                                · <span style="color: #d97706; font-weight: bold;">[Belum Evaluasi Mutu]</span>
+                            @endif
+                            @if($agr->pks->isNotEmpty())
+                                · <span>({{ $agr->pks->count() }} PKS)</span>
+                            @endif
+                        </div>
                         @if($agr->is_auto_renewal)
                             <div style="font-size: 6.5pt; color: #0284c7; margin-top: 2px;">⚡ Auto-Renewal (Notice: {{ $agr->notice_period_days }}h)</div>
                         @endif

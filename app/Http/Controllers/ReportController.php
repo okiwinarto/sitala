@@ -31,6 +31,7 @@ class ReportController extends Controller
             'partner_id' => $request->query('partner_id'),
             'start_date' => $request->query('start_date'),
             'end_date' => $request->query('end_date'),
+            'starkes_type' => $request->query('starkes_type', 'all'),
             'search' => $request->query('search'),
         ];
 
@@ -65,6 +66,7 @@ class ReportController extends Controller
             'partner_id' => $request->query('partner_id'),
             'start_date' => $request->query('start_date'),
             'end_date' => $request->query('end_date'),
+            'starkes_type' => $request->query('starkes_type', 'all'),
             'search' => $request->query('search'),
         ];
 
@@ -83,6 +85,7 @@ class ReportController extends Controller
             'partner_id' => $request->query('partner_id'),
             'start_date' => $request->query('start_date'),
             'end_date' => $request->query('end_date'),
+            'starkes_type' => $request->query('starkes_type', 'all'),
             'search' => $request->query('search'),
         ];
 

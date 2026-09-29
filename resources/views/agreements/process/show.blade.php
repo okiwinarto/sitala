@@ -11,6 +11,8 @@
     cancelModalOpen: false,
     completeModalOpen: false,
     uploadModalOpen: false,
+    pksModalOpen: false,
+    evalModalOpen: false,
     pdfViewerOpen: false,
     pdfTitle: '',
     pdfVersion: '',
@@ -105,6 +107,22 @@
                         {{ $agreement->documents->count() }}
                     </span>
                 </button>
+                <button @click="activeTab = 'pks'" :class="activeTab === 'pks' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
+                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
+                    <span>PKS Turunan</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px]"
+                          :class="activeTab === 'pks' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'">
+                        {{ $agreement->pks->count() }}
+                    </span>
+                </button>
+                <button @click="activeTab = 'evaluations'" :class="activeTab === 'evaluations' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
+                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
+                    <span>Evaluasi Kinerja</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px]"
+                          :class="activeTab === 'evaluations' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'">
+                        {{ $agreement->evaluations->count() }}
+                    </span>
+                </button>
                 <button @click="activeTab = 'comments'" :class="activeTab === 'comments' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
                         class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
                     <span>Diskusi</span>
@@ -189,6 +207,62 @@
                     <div>
                         <h4 class="font-bold text-base text-slate-900">Checklist Berkas Persyaratan Mitra</h4>
                         <p class="text-xs text-slate-500">Seluruh dokumen <span class="text-rose-600 font-bold">Wajib</span> harus terpenuhi sebelum MoU dapat dimajukan ke Tahap 3 (Drafting Hukum).</p>
+                    </div>
+                </div>
+
+                <!-- Magic Link Box untuk Unggah Mandiri Mitra Eksternal (Fase 2) -->
+                @php
+                    $magicToken = $agreement->getOrCreateGuestUploadToken();
+                    $magicUrl = route('portal.mitra.show', $magicToken);
+                    $partnerPhone = preg_replace('/[^0-9]/', '', $agreement->partner->phone ?? '');
+                    if (str_starts_with($partnerPhone, '0')) {
+                        $partnerPhone = '62' . substr($partnerPhone, 1);
+                    }
+                    $waMsg = "Yth. Perwakilan " . ($agreement->partner->name ?? 'Mitra') . ",\n\nBerikut kami sampaikan tautan portal resmi pengunggahan berkas persyaratan kerja sama (MoU) dengan RSUD Sidawangi:\n" . $magicUrl . "\n\nMohon dapat melengkapi berkas persyaratan yang diminta. Terima kasih.\n- Bagian Humas / Kerja Sama RSUD Sidawangi";
+                @endphp
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-teal-50/80 to-emerald-50/80 border border-teal-200/80 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-teal-600 animate-pulse"></span>
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-teal-900">Tautan Mandiri Mitra (Magic Link Upload)</h5>
+                        </div>
+                        <span class="text-[11px] font-medium text-teal-800">
+                            Berlaku s/d: <strong>{{ $agreement->guest_upload_token_expires_at ? $agreement->guest_upload_token_expires_at->format('d M Y, H:i') . ' WIB' : 'Aktif' }}</strong>
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-teal-900 leading-relaxed">
+                        Bagikan tautan ini kepada perwakilan <strong>{{ $agreement->partner ? $agreement->partner->name : 'Mitra' }}</strong> agar dapat mengunggah berkas persyaratan langsung tanpa perlu akun internal RSUD.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                        <div class="flex-1 bg-white border border-teal-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 select-all overflow-x-auto whitespace-nowrap shadow-xs">
+                            {{ $magicUrl }}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" 
+                                    onclick="navigator.clipboard.writeText('{{ $magicUrl }}'); alert('Tautan portal mitra berhasil disalin ke clipboard!');"
+                                    class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1 transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                                <span>Salin Tautan</span>
+                            </button>
+
+                            @if($partnerPhone)
+                                <a href="https://wa.me/{{ $partnerPhone }}?text={{ urlencode($waMsg) }}" target="_blank"
+                                   class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1 transition-colors"
+                                   title="Kirim tautan langsung via WhatsApp mitra">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                                    <span>Kirim WA</span>
+                                </a>
+                            @endif
+
+                            <form method="POST" action="{{ route('agreements.magic-link.regenerate', $agreement) }}" onsubmit="return confirm('Regenerasi tautan akan membatalkan tautan lama. Apakah Anda yakin?')">
+                                @csrf
+                                <button type="submit" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-teal-800 border border-teal-200 font-bold text-xs shadow-xs transition-colors" title="Buat Token Baru">
+                                    ↻ Baru
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 
@@ -324,6 +398,168 @@
                         </div>
                     @empty
                         <div class="py-12 text-center text-xs text-slate-400">Belum ada dokumen yang diunggah ke MoU ini. Klik "Unggah Dokumen Baru" untuk menambahkan berkas.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Tab: PKS Turunan (Fase 2) -->
+            <div x-show="activeTab === 'pks'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <h4 class="font-bold text-base text-slate-900">Perjanjian Kerja Sama (PKS) Teknis Turunan</h4>
+                        <p class="text-xs text-slate-500">PKS operasional teknis turunan dari MoU induk {{ $agreement->reference_no }}</p>
+                    </div>
+
+                    <button @click="pksModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah PKS Baru</span>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    @forelse($agreement->pks as $pksItem)
+                        <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                                        {{ $pksItem->pks_number }}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $pksItem->status_badge_class }}">
+                                        {{ $pksItem->status_label }}
+                                    </span>
+                                </div>
+                                <h5 class="text-sm font-bold text-slate-900">{{ $pksItem->title }}</h5>
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                    <span>Unit: <strong>{{ $pksItem->department ? $pksItem->department->name : '-' }}</strong></span>
+                                    <span>•</span>
+                                    <span>Masa: {{ $pksItem->start_date->format('d/m/Y') }} s/d {{ $pksItem->end_date->format('d/m/Y') }}</span>
+                                    @if($pksItem->contract_value)
+                                        <span>•</span>
+                                        <span class="font-semibold text-slate-700 font-mono">{{ $pksItem->formattedContractValue() }}</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                @if($pksItem->hasFile())
+                                    <a href="{{ route('pks.download', $pksItem) }}" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 font-bold text-xs border border-teal-200 flex items-center gap-1" title="Unduh Berkas PKS">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                        <span>Unduh Berkas</span>
+                                    </a>
+                                @endif
+
+                                <form method="POST" action="{{ route('pks.destroy', $pksItem) }}" onsubmit="return confirm('Hapus PKS {{ addslashes($pksItem->pks_number) }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus PKS">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-10 text-center text-xs text-slate-400">Belum ada Perjanjian Kerja Sama (PKS) teknis turunan untuk MoU ini. Klik "Tambah PKS Baru" untuk menambahkan.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Tab: Evaluasi Kinerja (Fase 2) -->
+            <div x-show="activeTab === 'evaluations'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <h4 class="font-bold text-base text-slate-900">Evaluasi Kepuasan & Kinerja Kerja Sama</h4>
+                        <p class="text-xs text-slate-500">Penilaian kepatuhan, mutu layanan, dan rekomendasi perpanjangan berkala</p>
+                    </div>
+
+                    <button @click="evalModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        <span>Input Evaluasi Baru</span>
+                    </button>
+                </div>
+
+                <!-- Latest Evaluation Score Summary (if exists) -->
+                @if($latestEval = $agreement->latestEvaluation)
+                    <div class="p-5 rounded-2xl bg-gradient-to-r from-slate-900 to-teal-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Hasil Evaluasi Terakhir ({{ $latestEval->period }})</span>
+                            <div class="flex items-center gap-3 mt-1">
+                                <span class="text-3xl font-extrabold text-white">{{ number_format($latestEval->average_score, 2) }}</span>
+                                <span class="text-xs text-slate-300">/ 5.00 Skala Mutu</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold {{ $latestEval->recommendation_badge_class }}">
+                                    {{ $latestEval->recommendation_label }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-2 line-clamp-2">"{{ $latestEval->notes }}"</p>
+                        </div>
+                        <div class="text-right text-xs text-slate-400 shrink-0">
+                            <span>Dievaluasi oleh: <strong class="text-white">{{ $latestEval->evaluator ? $latestEval->evaluator->name : 'Tim Evaluasi' }}</strong></span>
+                            <span class="block mt-0.5">{{ $latestEval->evaluation_date->format('d F Y') }}</span>
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Evaluations Timeline / List -->
+                <div class="space-y-4">
+                    @forelse($agreement->evaluations as $ev)
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/60 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-slate-900">Periode: {{ $ev->period }}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $ev->recommendation_badge_class }}">
+                                        {{ $ev->recommendation_label }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                                        Skor Rata-Rata: {{ number_format($ev->average_score, 2) }} / 5.00
+                                    </span>
+                                    <form method="POST" action="{{ route('agreements.evaluations.destroy', [$agreement, $ev]) }}" onsubmit="return confirm('Hapus data evaluasi periode {{ addslashes($ev->period) }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-slate-400 hover:text-rose-600 transition" title="Hapus Evaluasi">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- 5 Skor Aspek Kinerja -->
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <span class="text-[10px] text-slate-400 block">Hak & Kewajiban</span>
+                                    <strong class="text-slate-800 text-sm">{{ $ev->score_rights_obligations }} / 5</strong>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <span class="text-[10px] text-slate-400 block">Ketepatan Waktu</span>
+                                    <strong class="text-slate-800 text-sm">{{ $ev->score_timeliness }} / 5</strong>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <span class="text-[10px] text-slate-400 block">Komunikasi</span>
+                                    <strong class="text-slate-800 text-sm">{{ $ev->score_communication }} / 5</strong>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100">
+                                    <span class="text-[10px] text-slate-400 block">Kepatuhan RS</span>
+                                    <strong class="text-slate-800 text-sm">{{ $ev->score_compliance }} / 5</strong>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-slate-100 col-span-2 sm:col-span-1">
+                                    <span class="text-[10px] text-slate-400 block">Dampak Mutu</span>
+                                    <strong class="text-slate-800 text-sm">{{ $ev->score_service_impact }} / 5</strong>
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-100 space-y-1">
+                                <p><strong>Catatan Hasil Evaluasi:</strong> {{ $ev->notes }}</p>
+                                @if($ev->action_plan)
+                                    <p class="text-teal-800"><strong>Rencana Tindak Lanjut:</strong> {{ $ev->action_plan }}</p>
+                                @endif
+                            </div>
+
+                            <div class="text-[11px] text-slate-400">
+                                Evaluator: {{ $ev->evaluator ? $ev->evaluator->name : '-' }} · Tanggal: {{ $ev->evaluation_date->format('d/m/Y') }}
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-10 text-center text-xs text-slate-400">Belum ada catatan evaluasi berkala untuk MoU ini. Lakukan evaluasi sebelum mengajukan perpanjangan kerja sama.</div>
                     @endforelse
                 </div>
             </div>
@@ -667,6 +903,200 @@
                     </button>
                     <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs">
                         Unggah Berkas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH PKS BARU (FASE 2) -->
+    <div x-show="pksModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.outside="pksModalOpen = false" class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-5 border border-slate-200 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h4 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Tambah PKS Teknis Baru</span>
+                </h4>
+                <button type="button" @click="pksModalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+            </div>
+
+            <form method="POST" action="{{ route('agreements.pks.store', $agreement) }}" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Nomor Resmi PKS <span class="text-rose-500">*</span></label>
+                        <input type="text" name="pks_number" required placeholder="Contoh: PKS/RSUD-SDW/2026/001"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Status PKS <span class="text-rose-500">*</span></label>
+                        <select name="status" required class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5 bg-white">
+                            <option value="aktif" selected>Aktif Berjalan</option>
+                            <option value="draft">Draft</option>
+                            <option value="selesai">Selesai</option>
+                            <option value="batal">Dibatalkan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Judul Perjanjian Teknis <span class="text-rose-500">*</span></label>
+                    <input type="text" name="title" required placeholder="Contoh: Perjanjian Kerja Sama Teknis Pelaksanaan Magang Profesi Dokter"
+                           class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Ruang Lingkup Teknis</label>
+                    <textarea name="scope_of_work" rows="2" placeholder="Uraian ringkas ruang lingkup teknis kerja sama..."
+                              class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Unit Pelaksana Teknis</label>
+                        <select name="department_id" class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5 bg-white">
+                            @foreach($departments as $dept)
+                                <option value="{{ $dept->id }}" {{ $dept->id === $agreement->department_id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Nilai Kontrak (Rp)</label>
+                        <input type="number" name="contract_value" step="0.01" min="0" placeholder="Contoh: 50000000"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Nama PIC Teknis</label>
+                        <input type="text" name="pic_name" placeholder="Nama narahubung teknis..."
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Kontak PIC / WhatsApp</label>
+                        <input type="text" name="pic_phone" placeholder="08xxxxxxxxxx"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
+                        <input type="date" name="start_date" required value="{{ date('Y-m-d') }}"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Tanggal Berakhir <span class="text-rose-500">*</span></label>
+                        <input type="date" name="end_date" required value="{{ date('Y-m-d', strtotime('+1 year')) }}"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Berkas Naskah PKS (PDF / DOCX, maks 10 MB)</label>
+                    <input type="file" name="file" accept=".pdf,.docx"
+                           class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" @click="pksModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs">
+                        Simpan PKS
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: INPUT EVALUASI KINERJA KEMITRAAN (FASE 2) -->
+    <div x-show="evalModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.outside="evalModalOpen = false" class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-5 border border-slate-200 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h4 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span>Formulir Evaluasi Kepuasan & Kinerja Kemitraan</span>
+                </h4>
+                <button type="button" @click="evalModalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+            </div>
+
+            <form method="POST" action="{{ route('agreements.evaluations.store', $agreement) }}" class="space-y-4">
+                @csrf
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Tanggal Evaluasi <span class="text-rose-500">*</span></label>
+                        <input type="date" name="evaluation_date" required value="{{ date('Y-m-d') }}"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Periode Evaluasi <span class="text-rose-500">*</span></label>
+                        <input type="text" name="period" required value="Tahunan {{ date('Y') }}" placeholder="Contoh: Tahunan 2026 atau Pra-Perpanjangan"
+                               class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5">
+                    </div>
+                </div>
+
+                <!-- 5 Aspek Penilaian Skala 1 - 5 -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+                    <p class="text-xs font-bold text-slate-800 uppercase tracking-wider">Skala Penilaian Kinerja Kemitraan (1: Sangat Buruk s/d 5: Sangat Baik)</p>
+                    
+                    @php
+                        $aspects = [
+                            ['field' => 'score_rights_obligations', 'label' => '1. Pemenuhan Hak & Kewajiban Perjanjian'],
+                            ['field' => 'score_timeliness', 'label' => '2. Ketepatan Waktu Pelaksanaan / Layanan'],
+                            ['field' => 'score_communication', 'label' => '3. Kualitas Komunikasi & Responsivitas Koordinasi'],
+                            ['field' => 'score_compliance', 'label' => '4. Kepatuhan Standar RSUD Sidawangi & Regulasi'],
+                            ['field' => 'score_service_impact', 'label' => '5. Manfaat / Dampak Mutu bagi Pasien & RSUD'],
+                        ];
+                    @endphp
+
+                    @foreach($aspects as $asp)
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-xs font-semibold text-slate-700">{{ $asp['label'] }}</span>
+                            <div class="flex items-center gap-3 shrink-0">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                                        <input type="radio" name="{{ $asp['field'] }}" value="{{ $i }}" {{ $i === 5 ? 'checked' : '' }}
+                                               class="w-4 h-4 text-teal-600 focus:ring-teal-500 border-slate-300">
+                                        <span class="text-xs font-bold {{ $i >= 4 ? 'text-emerald-700' : 'text-slate-600' }}">{{ $i }}</span>
+                                    </label>
+                                @endfor
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Rekomendasi Tindak Lanjut <span class="text-rose-500">*</span></label>
+                    <select name="recommendation" required class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5 bg-white">
+                        <option value="perpanjang_tanpa_catatan" selected>Sangat Direkomendasikan Perpanjang</option>
+                        <option value="perpanjang_dengan_addendum">Direkomendasikan dengan Addendum / Perbaikan</option>
+                        <option value="tinjau_ulang">Perlu Tinjauan Ulang Direksi</option>
+                        <option value="tidak_diperpanjang">Tidak Direkomendasikan Perpanjang</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Catatan Telaah Evaluasi & Kendala <span class="text-rose-500">*</span></label>
+                    <textarea name="notes" rows="3" required placeholder="Tuliskan temuan, kinerja positif, kendala yang dihadapi selama kerja sama..."
+                              class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Rencana Tindak Lanjut / Perbaikan Klausul</label>
+                    <textarea name="action_plan" rows="2" placeholder="Langkah perbaikan atau usulan penyesuaian klausul addendum jika ada..."
+                              class="w-full text-xs rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-teal-500 p-2.5"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" @click="evalModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs">
+                        Simpan Evaluasi Kemitraan
                     </button>
                 </div>
             </form>

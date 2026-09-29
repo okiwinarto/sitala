@@ -39,7 +39,7 @@ class RequirementTemplateSeeder extends Seeder
                 'partner_category' => 'pendidikan',
                 'document_name' => 'Kurikulum Praktik / Buku Pedoman Kepaniteraan Klinik Mahasiswa',
                 'is_mandatory' => false,
-                'description' => 'Rincian target kompetensi dan jam praktik stase di RSUD Sidawangi',
+                'description' => 'Rincian target kompetensi dan jam praktik stase di RSD Sidawangi',
                 'order_index' => 4,
             ],
             [
@@ -113,7 +113,7 @@ class RequirementTemplateSeeder extends Seeder
                 'partner_category' => 'vendor',
                 'document_name' => 'Pakta Integritas Bebas Suap & Gratifikasi Bermaterai 10.000',
                 'is_mandatory' => true,
-                'description' => 'Komitmen anti-korupsi RSUD Sidawangi',
+                'description' => 'Komitmen anti-korupsi RSD Sidawangi',
                 'order_index' => 5,
             ],
 

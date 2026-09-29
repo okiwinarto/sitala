@@ -9,6 +9,6 @@ Artisan::command('inspire', function () {
 
 use Illuminate\Support\Facades\Schedule;
 
-// Penjadwal Tugas Harian & Mingguan SI TALA RSUD Sidawangi
+// Penjadwal Tugas Harian & Mingguan SI TALA RSD Sidawangi
 Schedule::command('tala:check-expiry')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('tala:send-weekly-digest')->weeklyOn(1, '08:00')->withoutOverlapping();

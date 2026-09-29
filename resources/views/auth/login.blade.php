@@ -12,7 +12,7 @@
             </svg>
         </div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-100/70 text-teal-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-            <span>RSUD Sidawangi</span>
+            <span>RSD Sidawangi</span>
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">SI TALA</h2>
         <p class="text-xs text-slate-500 mt-1">Sistem Informasi Tindak Lanjut Kerja Sama</p>

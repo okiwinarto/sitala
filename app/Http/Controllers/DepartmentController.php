@@ -11,7 +11,7 @@ use Illuminate\View\View;
 class DepartmentController extends Controller
 {
     /**
-     * Tampilkan daftar unit pengusung / departemen RSUD Sidawangi.
+     * Tampilkan daftar unit pengusung / departemen RSD Sidawangi.
      */
     public function index(): View
     {

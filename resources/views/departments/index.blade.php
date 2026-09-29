@@ -2,7 +2,7 @@
 
 @section('title', 'Unit Pengusung RSUD')
 @section('page-title', 'Unit Pengusung (Departemen)')
-@section('page-subtitle', 'Daftar bidang, bagian, dan instalasi pemilik inisiatif kerja sama di RSUD Sidawangi')
+@section('page-subtitle', 'Daftar bidang, bagian, dan instalasi pemilik inisiatif kerja sama di RSD Sidawangi')
 
 @section('content')
 <div class="space-y-6" x-data="{ 

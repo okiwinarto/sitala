@@ -195,7 +195,7 @@ class ReportAndExportTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        $this->assertStringContainsString('Laporan_MoU_RSUD_Sidawangi', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Laporan_MoU_RSD_Sidawangi', $response->headers->get('Content-Disposition'));
     }
 
     public function test_report_exports_pdf_file_stream(): void
@@ -222,7 +222,7 @@ class ReportAndExportTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'application/pdf');
-        $this->assertStringContainsString('Laporan_MoU_RSUD_Sidawangi', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Laporan_MoU_RSD_Sidawangi', $response->headers->get('Content-Disposition'));
     }
 
     public function test_report_searches_and_displays_partner_official_no(): void

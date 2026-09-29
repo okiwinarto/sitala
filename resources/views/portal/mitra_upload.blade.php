@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Unggah Berkas Mitra | RSUD Sidawangi</title>
+    <title>Portal Unggah Berkas Mitra | RSD Sidawangi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
                     SW
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">RSUD SIDAWANGI</h1>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">RSD SIDAWANGI</h1>
                     <p class="text-xs text-slate-500 font-medium">Pemerintah Daerah Provinsi Jawa Barat · Portal Berkas Mitra</p>
                 </div>
             </div>
@@ -84,7 +84,7 @@
                         </span>
                         @if($agreement->official_no)
                             <span class="text-teal-800 font-medium bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                                No. RSUD: <strong>{{ $agreement->official_no }}</strong>
+                                No. RSD: <strong>{{ $agreement->official_no }}</strong>
                             </span>
                         @endif
                         @if($agreement->partner_official_no)
@@ -105,7 +105,7 @@
                         <strong class="text-slate-800 font-semibold text-sm">{{ $agreement->partner->name }}</strong>
                     </div>
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                        <span class="text-xs text-slate-500 block mb-0.5">Unit Pengusung RSUD:</span>
+                        <span class="text-xs text-slate-500 block mb-0.5">Unit Pengusung RSD:</span>
                         <strong class="text-slate-800 font-semibold text-sm">{{ $agreement->department->name }}</strong>
                     </div>
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
@@ -119,7 +119,7 @@
                 <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start space-x-2.5">
                     <svg class="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <div>
-                        <strong>Petunjuk untuk Mitra:</strong> Silakan unggah dokumen persyaratan yang diminta di bawah ini dalam format <strong>PDF</strong> atau <strong>DOCX</strong> (maksimal 10 MB per berkas). Berkas yang Anda unggah akan otomatis diverifikasi oleh tim Humas & Hukum RSUD Sidawangi.
+                        <strong>Petunjuk untuk Mitra:</strong> Silakan unggah dokumen persyaratan yang diminta di bawah ini dalam format <strong>PDF</strong> atau <strong>DOCX</strong> (maksimal 10 MB per berkas). Berkas yang Anda unggah akan otomatis diverifikasi oleh tim Humas & Hukum RSD Sidawangi.
                     </div>
                 </div>
             </div>
@@ -305,7 +305,7 @@
                             <button type="submit"
                                 class="w-full inline-flex justify-center items-center px-6 py-3.5 border border-transparent text-sm font-bold rounded-xl text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                                Unggah Dokumen ke RSUD Sidawangi
+                                Unggah Dokumen ke RSD Sidawangi
                             </button>
                         </div>
                     </form>
@@ -317,9 +317,9 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
         <div class="max-w-5xl mx-auto px-4">
-            <p class="font-semibold text-slate-700">Rumah Sakit Umum Daerah (RSUD) Sidawangi Provinsi Jawa Barat</p>
+            <p class="font-semibold text-slate-700">Rumah Sakit Daerah (RSD) Sidawangi Provinsi Jawa Barat</p>
             <p class="mt-1">Jl. Raya Siliwangi No. 129, Sidawangi, Kec. Sumber, Kabupaten Cirebon, Jawa Barat 45611</p>
-            <p class="mt-2 text-slate-400">Butuh bantuan teknis atau koordinasi kerja sama? Hubungi Bagian Humas / Kerja Sama RSUD Sidawangi.</p>
+            <p class="mt-2 text-slate-400">Butuh bantuan teknis atau koordinasi kerja sama? Hubungi Bagian Humas / Kerja Sama RSD Sidawangi.</p>
         </div>
     </footer>
 

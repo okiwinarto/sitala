@@ -152,7 +152,7 @@ class ActiveAgreementsAndImportTest extends TestCase
         $res = $this->get(route('agreements.import.template'));
         $res->assertStatus(200);
         $this->assertStringContainsString('spreadsheetml', $res->headers->get('Content-Type'));
-        $this->assertStringContainsString('Template_Impor_MoU_RSUD_Sidawangi.xlsx', $res->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Template_Impor_MoU_RSD_Sidawangi.xlsx', $res->headers->get('Content-Disposition'));
     }
 
     /**
@@ -227,7 +227,7 @@ class ActiveAgreementsAndImportTest extends TestCase
         $res = $this->get(route('agreements.import.form'));
         $res->assertStatus(200);
         $res->assertSee('Petunjuk Format Kolom Spreadsheet');
-        $res->assertSee('Nomor Resmi MoU RSUD Sidawangi');
+        $res->assertSee('Nomor Resmi MoU RSD Sidawangi');
         $res->assertSee('Nomor Resmi MoU Mitra');
     }
 
@@ -238,7 +238,7 @@ class ActiveAgreementsAndImportTest extends TestCase
     {
         $this->actingAs($this->humas);
 
-        $csvData = "No,Nama Mitra,Kategori Mitra,Kode Unit Pengusung,Judul Kerja Sama,Nomor Resmi MoU RSUD Sidawangi,Nomor Resmi MoU Mitra,Tanggal Mulai,Tanggal Berakhir,Durasi (Bulan),Auto Renewal,Masa Sanggah Hari,Ruang Lingkup\n";
+        $csvData = "No,Nama Mitra,Kategori Mitra,Kode Unit Pengusung,Judul Kerja Sama,Nomor Resmi MoU RSD Sidawangi,Nomor Resmi MoU Mitra,Tanggal Mulai,Tanggal Berakhir,Durasi (Bulan),Auto Renewal,Masa Sanggah Hari,Ruang Lingkup\n";
         $csvData .= "1,Poltekkes Kemenkes Tasikmalaya,pendidikan,DIKLAT,Praktik Kerja Lapangan Keperawatan,091/MoU/RSUD/2026,PKL/POLTEK/2026/01,2026-02-01,2028-02-01,24,YA,30,Pendidikan keperawatan klinik\n";
 
         $file = UploadedFile::fake()->createWithContent('data_dual_no.csv', $csvData);

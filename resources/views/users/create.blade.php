@@ -2,7 +2,7 @@
 
 @section('title', 'Tambah Pengguna Baru')
 @section('page-title', 'Tambah Pengguna Baru')
-@section('page-subtitle', 'Buat akun staf RSUD Sidawangi dan tetapkan wewenang peran (RBAC)')
+@section('page-subtitle', 'Buat akun staf RSD Sidawangi dan tetapkan wewenang peran (RBAC)')
 
 @section('content')
 <div class="max-w-3xl mx-auto">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tautan Unggah Kedaluwarsa | RSUD Sidawangi</title>
+    <title>Tautan Unggah Kedaluwarsa | RSD Sidawangi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
             <p><strong>Judul MoU:</strong> {{ $agreement->title }}</p>
             <p><strong>No. Registrasi:</strong> {{ $agreement->reference_no }}</p>
             @if($agreement->official_no)
-                <p><strong>No. Resmi RSUD:</strong> {{ $agreement->official_no }}</p>
+                <p><strong>No. Resmi RSD:</strong> {{ $agreement->official_no }}</p>
             @endif
             @if($agreement->partner_official_no)
                 <p><strong>No. Resmi Mitra:</strong> {{ $agreement->partner_official_no }}</p>
@@ -36,12 +36,12 @@
         </div>
 
         <div class="text-xs text-slate-500">
-            Silakan hubungi staf <strong>Bagian Humas / Kerja Sama RSUD Sidawangi</strong> untuk meminta tautan (*magic link*) baru.
+            Silakan hubungi staf <strong>Bagian Humas / Kerja Sama RSD Sidawangi</strong> untuk meminta tautan (*magic link*) baru.
         </div>
     </div>
 
     <footer class="text-xs text-slate-400 py-4 text-center">
-        &copy; {{ date('Y') }} RSUD Sidawangi Provinsi Jawa Barat
+        &copy; {{ date('Y') }} RSD Sidawangi Provinsi Jawa Barat
     </footer>
 </body>
 </html>

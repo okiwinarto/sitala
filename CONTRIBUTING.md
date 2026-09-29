@@ -1,6 +1,6 @@
 # Panduan Kontribusi Pengembang (Contributing Guidelines)
 
-Terima kasih atas ketertarikan Anda untuk berkontribusi dalam pengembangan **SI TALA (Sistem Informasi Tata Kelola Kerja Sama) RSUD Sidawangi Provinsi Jawa Barat**.
+Terima kasih atas ketertarikan Anda untuk berkontribusi dalam pengembangan **SI TALA (Sistem Informasi Tata Kelola Kerja Sama) RSD Sidawangi Provinsi Jawa Barat**.
 
 Panduan ini bertujuan menjaga konsistensi arsitektur kode, standar keamanan rumah sakit daerah, dan kualitas perangkat lunak.
 

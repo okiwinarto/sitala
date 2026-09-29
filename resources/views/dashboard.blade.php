@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard Eksekutif Kemitraan - SI TALA')
 @section('page-title', 'Dashboard Eksekutif')
-@section('page-subtitle', 'Sistem Informasi Tindak Lanjut Kerja Sama & Pemantauan Masa Berlaku RSUD Sidawangi')
+@section('page-subtitle', 'Sistem Informasi Tindak Lanjut Kerja Sama & Pemantauan Masa Berlaku RSD Sidawangi')
 
 @section('content')
 <div class="space-y-8 pb-12">
@@ -12,7 +12,7 @@
             <div class="max-w-2xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold mb-3">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>RSUD Sidawangi Provinsi Jawa Barat</span>
+                    <span>RSD Sidawangi Provinsi Jawa Barat</span>
                     <span class="text-teal-400">·</span>
                     <span class="capitalize">{{ auth()->user()->role }}</span>
                 </div>

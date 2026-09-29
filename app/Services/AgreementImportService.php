@@ -33,7 +33,7 @@ class AgreementImportService
             'partner_category' => 'Kategori Mitra',
             'department_code' => 'Kode Unit Pengusung',
             'title' => 'Judul Kerja Sama',
-            'official_no' => 'Nomor Resmi MoU RSUD Sidawangi',
+            'official_no' => 'Nomor Resmi MoU RSD Sidawangi',
             'partner_official_no' => 'Nomor Resmi MoU Mitra (Opsional)',
             'start_date' => 'Tanggal Mulai (YYYY-MM-DD)',
             'end_date' => 'Tanggal Berakhir (YYYY-MM-DD)',
@@ -74,7 +74,7 @@ class AgreementImportService
             24,
             'YA',
             30,
-            'Stase kepaniteraan klinik dokter muda Fakultas Kedokteran di RSUD Sidawangi',
+            'Stase kepaniteraan klinik dokter muda Fakultas Kedokteran di RSD Sidawangi',
         ];
 
         $colLetter = 'A';
@@ -97,7 +97,7 @@ class AgreementImportService
             12,
             'TIDAK',
             30,
-            'Suplai obat-obatan dan logistik BMHP farmasi RSUD Sidawangi',
+            'Suplai obat-obatan dan logistik BMHP farmasi RSD Sidawangi',
         ];
 
         $colLetter = 'A';
@@ -106,7 +106,7 @@ class AgreementImportService
             $colLetter++;
         }
 
-        // Styling Header (Teal RSUD Sidawangi)
+        // Styling Header (Teal RSD Sidawangi)
         $lastCol = chr(ord('A') + count($headers) - 1);
         $headerRange = "A1:{$lastCol}1";
 
@@ -136,7 +136,7 @@ class AgreementImportService
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
-        }, 'Template_Impor_MoU_RSUD_Sidawangi.xlsx', [
+        }, 'Template_Impor_MoU_RSD_Sidawangi.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }
@@ -239,7 +239,7 @@ class AgreementImportService
                 $errors[] = 'Judul Kerja Sama tidak boleh kosong.';
             }
             if (empty($officialNo)) {
-                $errors[] = 'Nomor Resmi MoU RSUD Sidawangi tidak boleh kosong.';
+                $errors[] = 'Nomor Resmi MoU RSD Sidawangi tidak boleh kosong.';
             }
 
             // Validasi Tanggal
@@ -293,7 +293,7 @@ class AgreementImportService
                     'planned_duration_months' => $duration ?: 12,
                     'is_auto_renewal' => $isAutoRenewal,
                     'notice_period_days' => $noticePeriod ?: 30,
-                    'scope' => $scope ?: 'Ruang lingkup kerja sama operasional RSUD Sidawangi.',
+                    'scope' => $scope ?: 'Ruang lingkup kerja sama operasional RSD Sidawangi.',
                 ];
             }
         }

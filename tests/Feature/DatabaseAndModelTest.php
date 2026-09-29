@@ -85,7 +85,7 @@ class DatabaseAndModelTest extends TestCase
     public function test_settings_helper_functions(): void
     {
         $hospitalName = Setting::get('hospital_name');
-        $this->assertEquals('RSUD Sidawangi Provinsi Jawa Barat', $hospitalName);
+        $this->assertEquals('RSD Sidawangi Provinsi Jawa Barat', $hospitalName);
 
         $stalledDays = Setting::get('stalled_threshold_days');
         $this->assertEquals(14, $stalledDays);
@@ -115,7 +115,7 @@ class DatabaseAndModelTest extends TestCase
             'partner_id' => $partner->id,
             'department_id' => $department->id,
             'category' => 'Pendidikan & Penelitian',
-            'scope' => 'Penyelenggaraan stase kepaniteraan klinik dokter muda di RSUD Sidawangi',
+            'scope' => 'Penyelenggaraan stase kepaniteraan klinik dokter muda di RSD Sidawangi',
             'stage' => '1',
             'status' => 'proses',
             'pic_user_id' => $humas->id,

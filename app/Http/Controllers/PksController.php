@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class PksController extends Controller
 {
     /**
-     * Tampilkan daftar rekapitulasi seluruh PKS teknis di RSUD Sidawangi.
+     * Tampilkan daftar rekapitulasi seluruh PKS teknis di RSD Sidawangi.
      */
     public function index(Request $request): View
     {

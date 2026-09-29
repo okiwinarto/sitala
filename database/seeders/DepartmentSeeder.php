@@ -19,7 +19,7 @@ class DepartmentSeeder extends Seeder
                 'head_name' => 'H. Suherman, S.Sos., M.M.',
                 'head_nip' => '197505121998031004',
                 'phone' => '0231-8881234',
-                'description' => 'Koordinator inisiasi kemitraan dan publikasi RSUD Sidawangi',
+                'description' => 'Koordinator inisiasi kemitraan dan publikasi RSD Sidawangi',
                 'is_active' => true,
             ],
             [
@@ -28,7 +28,7 @@ class DepartmentSeeder extends Seeder
                 'head_name' => 'Dra. Hj. Ratna Juwita, S.H., M.H.',
                 'head_nip' => '198002152005012008',
                 'phone' => '0231-8881235',
-                'description' => 'Penelaahan hukum dan penyusunan draf perjanjian RSUD Sidawangi',
+                'description' => 'Penelaahan hukum dan penyusunan draf perjanjian RSD Sidawangi',
                 'is_active' => true,
             ],
             [

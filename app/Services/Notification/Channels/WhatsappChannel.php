@@ -28,7 +28,7 @@ class WhatsappChannel implements NotificationChannelInterface
             $cleanPhone = '62' . substr($cleanPhone, 1);
         }
 
-        $formattedText = "*[SI TALA — RSUD Sidawangi]*\n*{$subject}*\n\n{$message}\n\n_Pesan otomatis dikirim oleh SI TALA RSUD Sidawangi._";
+        $formattedText = "*[SI TALA — RSD Sidawangi]*\n*{$subject}*\n\n{$message}\n\n_Pesan otomatis dikirim oleh SI TALA RSD Sidawangi._";
 
         $waToken = env('WHATSAPP_API_TOKEN');
         $waEndpoint = env('WHATSAPP_API_ENDPOINT', 'https://api.fonnte.com/send');

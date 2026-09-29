@@ -23,7 +23,7 @@ class TelegramChannel implements NotificationChannelInterface
         }
 
         $botToken = env('TELEGRAM_BOT_TOKEN');
-        $text = "🔔 *SI TALA — RSUD Sidawangi*\n*{$subject}*\n\n{$message}";
+        $text = "🔔 *SI TALA — RSD Sidawangi*\n*{$subject}*\n\n{$message}";
 
         if (!empty($botToken)) {
             try {

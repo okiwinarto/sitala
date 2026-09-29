@@ -71,10 +71,10 @@ class ExternalPartnerPortalTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Portal Unggah Berkas Mitra');
-        $response->assertSee('RSUD SIDAWANGI');
+        $response->assertSee('RSD SIDAWANGI');
         $response->assertSee($this->agreement->title);
         $response->assertSee($this->partner->name);
-        $response->assertSee('No. RSUD:');
+        $response->assertSee('No. RSD:');
         $response->assertSee('045/MoU/UGJ/2026');
         $response->assertSee('No. Mitra:');
         $response->assertSee('UGJ/FK/2026/01');
@@ -97,7 +97,7 @@ class ExternalPartnerPortalTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Tautan Telah Kedaluwarsa');
-        $response->assertSee('No. Resmi RSUD:');
+        $response->assertSee('No. Resmi RSD:');
         $response->assertSee('045/MoU/UGJ/2026');
         $response->assertSee('No. Resmi Mitra:');
         $response->assertSee('UGJ/FK/2026/01');

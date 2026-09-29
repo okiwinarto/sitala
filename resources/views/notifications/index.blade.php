@@ -2,7 +2,7 @@
 
 @section('title', 'Notifikasi & Pengingat Masuk - SI TALA')
 @section('page-title', 'Pusat Notifikasi & Pengingat')
-@section('page-subtitle', 'Pemberitahuan resmi tindak lanjut berkas kerja sama dan peringatan masa berlaku RSUD Sidawangi')
+@section('page-subtitle', 'Pemberitahuan resmi tindak lanjut berkas kerja sama dan peringatan masa berlaku RSD Sidawangi')
 
 @section('content')
 <div class="space-y-6 max-w-4xl">

@@ -20,7 +20,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Halaman Interaktif Laporan & Rekapitulasi MoU RSUD Sidawangi.
+     * Halaman Interaktif Laporan & Rekapitulasi MoU RSD Sidawangi.
      */
     public function index(Request $request): View
     {
@@ -74,7 +74,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Ekspor Laporan ke Format PDF Cetak Resmi RSUD Sidawangi.
+     * Ekspor Laporan ke Format PDF Cetak Resmi RSD Sidawangi.
      */
     public function exportPdf(Request $request): Response
     {

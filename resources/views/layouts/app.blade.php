@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'SI TALA RSUD Sidawangi') }} - @yield('title', 'Sistem Informasi Tindak Lanjut Kerja Sama')</title>
+    <title>{{ config('app.name', 'SI TALA RSD Sidawangi') }} - @yield('title', 'Sistem Informasi Tindak Lanjut Kerja Sama')</title>
 
     <!-- Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,7 @@
                             <span class="font-extrabold text-lg tracking-tight text-white">SI TALA</span>
                             <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">MoU</span>
                         </div>
-                        <p class="text-xs text-slate-400 font-medium">RSUD Sidawangi</p>
+                        <p class="text-xs text-slate-400 font-medium">RSD Sidawangi</p>
                     </div>
                 </a>
             </div>
@@ -201,7 +201,7 @@
                     </button>
                     <div>
                         <h1 class="text-lg font-bold text-slate-900 leading-tight">@yield('page-title', 'Dashboard')</h1>
-                        <p class="text-xs text-slate-500 hidden sm:block">@yield('page-subtitle', 'Sistem Informasi Tindak Lanjut Kerja Sama RSUD Sidawangi')</p>
+                        <p class="text-xs text-slate-500 hidden sm:block">@yield('page-subtitle', 'Sistem Informasi Tindak Lanjut Kerja Sama RSD Sidawangi')</p>
                     </div>
                 </div>
 

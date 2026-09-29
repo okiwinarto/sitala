@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Rekapitulasi MoU - RSUD Sidawangi</title>
+    <title>Laporan Rekapitulasi MoU - RSD Sidawangi</title>
     <style>
         @page {
             margin: 1.5cm 1.5cm 1.5cm 1.5cm;
@@ -191,13 +191,13 @@
 </head>
 <body>
 
-    <!-- Kop Surat RSUD Sidawangi -->
+    <!-- Kop Surat RSD Sidawangi -->
     <table class="kop-table">
         <tr>
             <td class="kop-text">
                 <h4>Pemerintah Daerah Provinsi Jawa Barat · Dinas Kesehatan</h4>
-                <h2>RUMAH SAKIT UMUM DAERAH SIDAWANGI</h2>
-                <p>Jl. Raya Siliwangi No. 128, Sidawangi, Cirebon, Jawa Barat 45611 · Telp: (0231) 830303 · Email: rsud.sidawangi@jabarprov.go.id</p>
+                <h2>RUMAH SAKIT DAERAH SIDAWANGI</h2>
+                <p>Jl. Raya Siliwangi No. 128, Sidawangi, Cirebon, Jawa Barat 45611 · Telp: (0231) 830303 · Email: rsd.sidawangi@jabarprov.go.id</p>
             </td>
         </tr>
     </table>
@@ -206,7 +206,7 @@
     <div class="report-title">
         <h3>Laporan Rekapitulasi Dokumen Kerja Sama (MoU)</h3>
         <div class="subtitle">
-            Unit Pengusung: <strong>{{ $selectedDepartment ? $selectedDepartment->name : 'Seluruh Unit / RSUD Sidawangi' }}</strong>
+            Unit Pengusung: <strong>{{ $selectedDepartment ? $selectedDepartment->name : 'Seluruh Unit / RSD Sidawangi' }}</strong>
             &nbsp;·&nbsp;
             Status: <strong>{{ !empty($filters['status']) && $filters['status'] !== 'all' ? strtoupper($filters['status']) : 'SEMUA STATUS' }}</strong>
         </div>
@@ -343,14 +343,14 @@
         <tr>
             <td style="width: 60%; vertical-align: bottom;">
                 <div class="system-note">
-                    Dokumen ini di-generate secara elektronik melalui Sistem Informasi Tindak Lanjut Kerja Sama (SI TALA) RSUD Sidawangi.<br>
+                    Dokumen ini di-generate secara elektronik melalui Sistem Informasi Tindak Lanjut Kerja Sama (SI TALA) RSD Sidawangi.<br>
                     ID Cetak: TALA-REP-{{ strtoupper(substr(md5(now()), 0, 8)) }} · Waktu: {{ now()->toIso8601String() }}
                 </div>
             </td>
             <td style="width: 40%;">
                 <div class="signature-box">
                     <div>Sidawangi, {{ $generatedAt->translatedFormat('d F Y') }}</div>
-                    <div style="font-weight: bold; margin-top: 3px;">Mengetahui,<br>Subbag Hukum & Kemitraan RSUD Sidawangi</div>
+                    <div style="font-weight: bold; margin-top: 3px;">Mengetahui,<br>Subbag Hukum & Kemitraan RSD Sidawangi</div>
                     <div class="signature-space"></div>
                     <div style="font-weight: bold; text-decoration: underline;">( ...................................................... )</div>
                     <div style="font-size: 7.5pt; color: #64748b;">NIP. ...................................................</div>

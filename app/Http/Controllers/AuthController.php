@@ -60,7 +60,7 @@ class AuthController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Akun Anda dinonaktifkan oleh Administrator RSUD Sidawangi.',
+                    'email' => 'Akun Anda dinonaktifkan oleh Administrator RSD Sidawangi.',
                 ])->onlyInput('email');
             }
 

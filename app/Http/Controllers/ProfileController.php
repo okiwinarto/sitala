@@ -120,8 +120,8 @@ class ProfileController extends Controller
             'user_id' => $user->id,
             'channel' => $channel,
             'recipient' => (string) $recipient,
-            'subject' => '[UJI COBA NOTIFIKASI] SI TALA RSUD Sidawangi',
-            'message' => "Halo {$user->name}, ini adalah pesan simulasi uji coba kanal {$channel} dari SI TALA RSUD Sidawangi. Pengingat Anda siap berfungsi.",
+            'subject' => '[UJI COBA NOTIFIKASI] SI TALA RSD Sidawangi',
+            'message' => "Halo {$user->name}, ini adalah pesan simulasi uji coba kanal {$channel} dari SI TALA RSD Sidawangi. Pengingat Anda siap berfungsi.",
             'status' => 'sent',
             'sent_at' => now(),
         ]);

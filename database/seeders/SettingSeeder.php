@@ -15,7 +15,7 @@ class SettingSeeder extends Seeder
         $settings = [
             [
                 'key' => 'hospital_name',
-                'value' => 'RSUD Sidawangi Provinsi Jawa Barat',
+                'value' => 'RSD Sidawangi Provinsi Jawa Barat',
                 'type' => 'string',
                 'group' => 'hospital',
                 'description' => 'Nama resmi instansi rumah sakit',

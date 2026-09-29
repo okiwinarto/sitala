@@ -2,7 +2,7 @@
 
 @section('title', $partner->name)
 @section('page-title', 'Profil & Riwayat Kemitraan')
-@section('page-subtitle', 'Detail instansi mitra beserta seluruh rekam jejak kerja sama dengan RSUD Sidawangi')
+@section('page-subtitle', 'Detail instansi mitra beserta seluruh rekam jejak kerja sama dengan RSD Sidawangi')
 
 @section('content')
 <div class="space-y-6">

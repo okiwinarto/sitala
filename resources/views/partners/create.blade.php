@@ -2,7 +2,7 @@
 
 @section('title', 'Daftarkan Mitra Baru')
 @section('page-title', 'Pendaftaran Mitra Baru')
-@section('page-subtitle', 'Masukkan data instansi luar yang akan menjalin kerja sama dengan RSUD Sidawangi')
+@section('page-subtitle', 'Masukkan data instansi luar yang akan menjalin kerja sama dengan RSD Sidawangi')
 
 @section('content')
 <div class="max-w-3xl mx-auto">

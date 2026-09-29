@@ -1,6 +1,6 @@
 # Kebijakan Keamanan Sistem (Security Policy)
 
-Keamanan data kemitraan, integritas naskah hukum, dan privasi informasi kerja sama di lingkungan **RSUD Sidawangi Provinsi Jawa Barat** merupakan prioritas utama.
+Keamanan data kemitraan, integritas naskah hukum, dan privasi informasi kerja sama di lingkungan **RSD Sidawangi Provinsi Jawa Barat** merupakan prioritas utama.
 
 ---
 
@@ -26,6 +26,6 @@ Jika Anda menemukan celah keamanan, kerentanan otorisasi, kebocoran data, atau p
    - Deskripsi jenis kerentanan (misal: IDOR, SQL Injection, Bypass RBAC, XSS, dsb.).
    - Langkah-langkah untuk mereproduksi masalah (*Proof of Concept*).
    - Dampak potensial terhadap kerahasiaan atau integritas sistem rumah sakit.
-4. Tim Pengembang dan Tim IT RSUD Sidawangi akan menindaklanjuti laporan dalam kurun waktu **1 x 24 jam** hari kerja.
+4. Tim Pengembang dan Tim IT RSD Sidawangi akan menindaklanjuti laporan dalam kurun waktu **1 x 24 jam** hari kerja.
 
 Terima kasih atas kerja sama Anda dalam menjaga integritas dan keamanan sistem informasi kesehatan daerah.

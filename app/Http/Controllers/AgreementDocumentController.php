@@ -98,7 +98,7 @@ class AgreementDocumentController extends Controller
         if (filesize($fullPath) === 0) {
             $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML("
                 <div style='font-family:sans-serif;padding:40px;text-align:center;'>
-                    <h2 style='color:#0f766e;'>RSUD Sidawangi Provinsi Jawa Barat</h2>
+                    <h2 style='color:#0f766e;'>RSD Sidawangi Provinsi Jawa Barat</h2>
                     <p style='color:#64748b;'>Sistem Informasi Tata Kelola Kerja Sama (SI TALA)</p>
                     <hr style='border:none;border-top:1px solid #cbd5e1;margin:20px 0;'>
                     <h3 style='color:#1e293b;'>" . htmlspecialchars($document->title) . "</h3>

@@ -18,14 +18,14 @@ class SendWeeklyDigestCommand extends Command
     /**
      * The console command description.
      */
-    protected $description = 'Kirim ringkasan eksekutif mingguan status MoU RSUD Sidawangi kepada Direktur/Pimpinan dan Humas';
+    protected $description = 'Kirim ringkasan eksekutif mingguan status MoU RSD Sidawangi kepada Direktur/Pimpinan dan Humas';
 
     /**
      * Execute the console command.
      */
     public function handle(NotificationService $notificationService): int
     {
-        $this->info('Menyiapkan ringkasan mingguan eksekutif MoU RSUD Sidawangi...');
+        $this->info('Menyiapkan ringkasan mingguan eksekutif MoU RSD Sidawangi...');
 
         $today = Carbon::today();
         $target90 = Carbon::today()->addDays(90);
@@ -48,9 +48,9 @@ class SendWeeklyDigestCommand extends Command
             ->take(5)
             ->get();
 
-        $digestSubject = "📊 [Ringkasan Mingguan SI TALA] Status Kerja Sama RSUD Sidawangi (" . $today->translatedFormat('d F Y') . ")";
+        $digestSubject = "📊 [Ringkasan Mingguan SI TALA] Status Kerja Sama RSD Sidawangi (" . $today->translatedFormat('d F Y') . ")";
 
-        $digestMessage = "Yth. Pimpinan & Tim Kemitraan RSUD Sidawangi,\n\nBerikut ringkasan berkas kerja sama per {$today->translatedFormat('d F Y')}:\n";
+        $digestMessage = "Yth. Pimpinan & Tim Kemitraan RSD Sidawangi,\n\nBerikut ringkasan berkas kerja sama per {$today->translatedFormat('d F Y')}:\n";
         $digestMessage .= "• MoU Aktif Berjalan: {$totalActive} dokumen\n";
         $digestMessage .= "• Segera Berakhir (≤ 90 Hari): {$expiringCount} dokumen\n";
         $digestMessage .= "• Dalam Proses Usulan: {$inProcessCount} dokumen\n";

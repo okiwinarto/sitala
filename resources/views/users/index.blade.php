@@ -2,7 +2,7 @@
 
 @section('title', 'Manajemen Pengguna')
 @section('page-title', 'Manajemen Pengguna Sistem')
-@section('page-subtitle', 'Kelola akun staf RSUD Sidawangi, penetapan peran (RBAC), dan unit penugasan')
+@section('page-subtitle', 'Kelola akun staf RSD Sidawangi, penetapan peran (RBAC), dan unit penugasan')
 
 @section('content')
 <div class="space-y-6">

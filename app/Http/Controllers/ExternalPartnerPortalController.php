@@ -50,7 +50,7 @@ class ExternalPartnerPortalController extends Controller
         $agreement = Agreement::where('guest_upload_token', $token)->firstOrFail();
 
         if (!$agreement->isGuestUploadTokenValid()) {
-            return back()->with('error', 'Tautan portal ini telah kedaluwarsa. Silakan hubungi bagian Humas / Kerja Sama RSUD Sidawangi.');
+            return back()->with('error', 'Tautan portal ini telah kedaluwarsa. Silakan hubungi bagian Humas / Kerja Sama RSD Sidawangi.');
         }
 
         if ($agreement->status !== 'proses' && $agreement->status !== 'aktif') {
@@ -152,6 +152,6 @@ class ExternalPartnerPortalController extends Controller
             ]);
         }
 
-        return back()->with('success', "Berkas '{$doc->title}' berhasil diunggah ke sistem RSUD Sidawangi. Terima kasih atas partisipasi Anda!");
+        return back()->with('success', "Berkas '{$doc->title}' berhasil diunggah ke sistem RSD Sidawangi. Terima kasih atas partisipasi Anda!");
     }
 }

@@ -11,14 +11,14 @@ use Illuminate\View\View;
 class SettingController extends Controller
 {
     /**
-     * Halaman Pengaturan Sistem RSUD Sidawangi bagi Admin TI.
+     * Halaman Pengaturan Sistem RSD Sidawangi bagi Admin TI.
      */
     public function index(): View
     {
         abort_if(auth()->user()->role !== 'admin', 403, 'Akses dibatasi khusus Administrator TI.');
 
         $settings = [
-            'institution_name' => Setting::get('institution_name', 'RSUD Sidawangi Provinsi Jawa Barat'),
+            'institution_name' => Setting::get('institution_name', 'RSD Sidawangi Provinsi Jawa Barat'),
             'hospital_code' => Setting::get('hospital_code', '3209014'),
             'official_notification_email' => Setting::get('official_notification_email', 'kemitraan@rsudsidawangi.id'),
             'default_notice_period_days' => Setting::get('default_notice_period_days', 30),
@@ -60,6 +60,6 @@ class SettingController extends Controller
 
         ActivityLog::log('settings.updated', null, ['keys' => array_keys($validated)]);
 
-        return back()->with('success', 'Konfigurasi sistem RSUD Sidawangi berhasil diperbarui.');
+        return back()->with('success', 'Konfigurasi sistem RSD Sidawangi berhasil diperbarui.');
     }
 }

@@ -2,7 +2,7 @@
 
 @section('title', 'Laporan & Rekapitulasi Kerja Sama (MoU) - SI TALA')
 @section('page-title', 'Laporan & Rekapitulasi Kerja Sama (MoU)')
-@section('page-subtitle', 'Pusat rekapitulasi data naskah kerja sama RSUD Sidawangi. Unduh berkas format Excel (.xlsx) dan dokumen cetak PDF resmi')
+@section('page-subtitle', 'Pusat rekapitulasi data naskah kerja sama RSD Sidawangi. Unduh berkas format Excel (.xlsx) dan dokumen cetak PDF resmi')
 
 @section('content')
 <div class="space-y-6 pb-12">
@@ -16,7 +16,7 @@
             <h3 class="text-lg font-extrabold text-slate-900 mt-1">
                 Rekapitulasi: 
                 <span class="text-teal-700">
-                    {{ $selectedDepartment ? $selectedDepartment->name : 'Seluruh Unit / RSUD Sidawangi' }}
+                    {{ $selectedDepartment ? $selectedDepartment->name : 'Seluruh Unit / RSD Sidawangi' }}
                 </span>
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">

@@ -5,7 +5,7 @@
     <div class="flex items-center gap-2 flex-wrap">
         <span>{{ $agreement->reference_no }}</span>
         @if($agreement->official_no)
-            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200" title="Nomor Resmi RSUD Sidawangi">
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200" title="Nomor Resmi RSD Sidawangi">
                 RSUD: {{ $agreement->official_no }}
             </span>
         @endif
@@ -245,7 +245,7 @@
                     if (str_starts_with($partnerPhone, '0')) {
                         $partnerPhone = '62' . substr($partnerPhone, 1);
                     }
-                    $waMsg = "Yth. Perwakilan " . ($agreement->partner->name ?? 'Mitra') . ",\n\nBerikut kami sampaikan tautan portal resmi pengunggahan berkas persyaratan kerja sama (MoU) dengan RSUD Sidawangi:\n" . $magicUrl . "\n\nMohon dapat melengkapi berkas persyaratan yang diminta. Terima kasih.\n- Bagian Humas / Kerja Sama RSUD Sidawangi";
+                    $waMsg = "Yth. Perwakilan " . ($agreement->partner->name ?? 'Mitra') . ",\n\nBerikut kami sampaikan tautan portal resmi pengunggahan berkas persyaratan kerja sama (MoU) dengan RSD Sidawangi:\n" . $magicUrl . "\n\nMohon dapat melengkapi berkas persyaratan yang diminta. Terima kasih.\n- Bagian Humas / Kerja Sama RSD Sidawangi";
                 @endphp
                 <div class="p-5 rounded-2xl bg-gradient-to-r from-teal-50/80 to-emerald-50/80 border border-teal-200/80 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -334,7 +334,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                         <h4 class="font-bold text-base text-slate-900">Penyimpanan Berkas Digital Terpusat</h4>
-                        <p class="text-xs text-slate-500">Berkas disimpan secara aman di direktori privat terenkripsi RSUD Sidawangi</p>
+                        <p class="text-xs text-slate-500">Berkas disimpan secara aman di direktori privat terenkripsi RSD Sidawangi</p>
                     </div>
 
                     <button @click="uploadModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto">
@@ -772,7 +772,7 @@
                 <div class="space-y-2">
                     @if($agreement->official_no)
                         <div class="p-2.5 rounded-xl bg-teal-50/60 border border-teal-100">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 block">No. Resmi RSUD Sidawangi</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 block">No. Resmi RSD Sidawangi</span>
                             <span class="text-xs font-mono font-bold text-teal-900 mt-0.5 block">{{ $agreement->official_no }}</span>
                         </div>
                     @endif
@@ -853,7 +853,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">No. Resmi RSUD Sidawangi <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">No. Resmi RSD Sidawangi <span class="text-rose-500">*</span></label>
                         <input type="text" name="official_no" required placeholder="Contoh: 045/MoU/RSUD/2026"
                                value="{{ old('official_no', $agreement->official_no) }}"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
@@ -1104,7 +1104,7 @@
                             ['field' => 'score_rights_obligations', 'label' => '1. Pemenuhan Hak & Kewajiban Perjanjian'],
                             ['field' => 'score_timeliness', 'label' => '2. Ketepatan Waktu Pelaksanaan / Layanan'],
                             ['field' => 'score_communication', 'label' => '3. Kualitas Komunikasi & Responsivitas Koordinasi'],
-                            ['field' => 'score_compliance', 'label' => '4. Kepatuhan Standar RSUD Sidawangi & Regulasi'],
+                            ['field' => 'score_compliance', 'label' => '4. Kepatuhan Standar RSD Sidawangi & Regulasi'],
                             ['field' => 'score_service_impact', 'label' => '5. Manfaat / Dampak Mutu bagi Pasien & RSUD'],
                         ];
                     @endphp
@@ -1179,7 +1179,7 @@
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30 hidden sm:inline-block" x-text="pdfCategory"></span>
                         </div>
                         <p class="text-xs text-slate-400 truncate mt-0.5">
-                            <span>RSUD Sidawangi Secure Document Stream</span>
+                            <span>RSD Sidawangi Secure Document Stream</span>
                             <span>•</span>
                             <span x-text="pdfSize"></span>
                         </p>

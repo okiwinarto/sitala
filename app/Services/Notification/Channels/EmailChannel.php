@@ -23,12 +23,12 @@ class EmailChannel implements NotificationChannelInterface
         }
 
         try {
-            // Pengiriman email notifikasi resmi RSUD Sidawangi
+            // Pengiriman email notifikasi resmi RSD Sidawangi
             // Gunakan Mail::raw atau template HTML jika transport email tersedia
             if (config('mail.default') && config('mail.default') !== 'none') {
                 Mail::raw($message, function ($mail) use ($email, $subject) {
                     $mail->to($email)
-                         ->subject("[SI TALA RSUD Sidawangi] {$subject}");
+                         ->subject("[SI TALA RSD Sidawangi] {$subject}");
                 });
             } else {
                 Log::info("Email notifikasi dikirim ke {$email} subjek: {$subject}");

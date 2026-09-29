@@ -2,7 +2,7 @@
 
 @section('title', 'Manajemen & Pemantauan MoU Aktif - SI TALA')
 @section('page-title', 'Manajemen & Pemantauan MoU Aktif')
-@section('page-subtitle', 'Monitoring masa berlaku kerja sama RSUD Sidawangi, pelacakan masa sanggah auto-renewal, dan perpanjangan berkas')
+@section('page-subtitle', 'Monitoring masa berlaku kerja sama RSD Sidawangi, pelacakan masa sanggah auto-renewal, dan perpanjangan berkas')
 
 @section('content')
 <div class="space-y-6">
@@ -213,7 +213,7 @@
                             <!-- Nomor & Judul -->
                             <td class="py-3.5 px-4 max-w-xs">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100 text-[11px]" title="No. Resmi RSUD Sidawangi">
+                                    <span class="font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100 text-[11px]" title="No. Resmi RSD Sidawangi">
                                         RSUD: {{ $agr->official_no ?: $agr->reference_no }}
                                     </span>
                                     @if($agr->partner_official_no)

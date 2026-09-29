@@ -1,16 +1,16 @@
 # PRD: SI TALA — Sistem Informasi Tindak Lanjut Kerja Sama
-**Instansi:** RSUD Sidawangi · **Fase:** 1 (Manajemen MoU) · **Versi:** 1.1 (Diperkaya Kebutuhan Operasional RSUD) · **Tanggal:** 28 September 2026
+**Instansi:** RSD Sidawangi · **Fase:** 1 (Manajemen MoU) · **Versi:** 1.1 (Diperkaya Kebutuhan Operasional RSUD) · **Tanggal:** 28 September 2026
 
 | Peran Dokumen | Nama |
 | :--- | :--- |
-| **Pemilik Produk** | Kepala Humas / Sub Bagian Kerja Sama RSUD Sidawangi |
+| **Pemilik Produk** | Kepala Humas / Sub Bagian Kerja Sama RSD Sidawangi |
 | **Pemangku Kepentingan** | Humas, Bagian Hukum (Legal), Pimpinan (Direktur/Wadir), Admin IT, Unit Pengusung (Diklat, Yanmed, dll.) |
 | **Tim Pengembang** | Tim Pengembang SI TALA |
 
 ---
 
 ## 1. Ringkasan
-**SI TALA** adalah aplikasi web untuk mengelola seluruh siklus hidup *Memorandum of Understanding* (MoU) di lingkungan RSUD Sidawangi: mulai dari penjajakan awal usulan kerja sama, pemenuhan persyaratan, penelaahan hukum/drafting, penandatanganan resmi, hingga pemantauan masa berlaku dan proses perpanjangannya.
+**SI TALA** adalah aplikasi web untuk mengelola seluruh siklus hidup *Memorandum of Understanding* (MoU) di lingkungan RSD Sidawangi: mulai dari penjajakan awal usulan kerja sama, pemenuhan persyaratan, penelaahan hukum/drafting, penandatanganan resmi, hingga pemantauan masa berlaku dan proses perpanjangannya.
 
 Aplikasi ini menggantikan pencatatan manual (spreadsheet terpisah, berkas fisik tercecer, chat grup) menjadi **satu sumber data tunggal (*Single Source of Truth*)** yang transparan, akuntabel, dan proaktif dengan mengirimkan pengingat otomatis multi-kanal (Notifikasi Internal, Email, WhatsApp, dan Telegram) sebelum masa berlaku MoU berakhir.
 
@@ -328,7 +328,7 @@ erDiagram
 | **Sprint 3** | Minggu 6 | MoU Aktif, Impor Massal Excel, Klausul Auto-Renewal, Dashboard & Kanban | Manajemen MoU berlaku & migrasi data lama |
 | **Sprint 4** | Minggu 7–8 | Notifikasi Multi-Kanal: Scheduler harian, Bot Telegram, WhatsApp, Email, Log Pengiriman, Eskalasi | Notifikasi end-to-end teruji |
 | **Sprint 5** | Minggu 9 | Uji Coba Pengguna (UAT), migrasi berkas nyata, perbaikan celah keamanan & performa | Sistem lolos verifikasi fungsi |
-| **Sprint 6** | Minggu 10 | Pelatihan staf per peran, panduan operasional, Go-Live Fase 1 | SI TALA aktif digunakan di RSUD Sidawangi |
+| **Sprint 6** | Minggu 10 | Pelatihan staf per peran, panduan operasional, Go-Live Fase 1 | SI TALA aktif digunakan di RSD Sidawangi |
 
 ---
 
@@ -361,9 +361,9 @@ erDiagram
 
 * [x] **Format Nomor Registrasi Internal**: Disepakati format baku otomatis `TALA/{TAHUN}/{NOMOR_URUT}` (contoh: `TALA/2026/0001`).
 * [ ] **Akun WhatsApp Gateway**: Memutuskan apakah menggunakan nomor khusus Humas RSUD via Fonnte atau mendaftar nomor korporat resmi WhatsApp Cloud API.
-* [ ] **Konfigurasi Akun SMTP**: Menyediakan kredensial akun email resmi RSUD Sidawangi (`humas@rsudsidawangi.id` atau sejenisnya) untuk pengiriman notifikasi.
+* [ ] **Konfigurasi Akun SMTP**: Menyediakan kredensial akun email resmi RSD Sidawangi (`humas@rsudsidawangi.id` atau sejenisnya) untuk pengiriman notifikasi.
 * [ ] **Format Penomoran Resmi MoU Rumah Sakit**: Mengonfirmasi apakah nomor resmi MoU memiliki format seragam dari RSUD atau mengikuti format pihak mitra penandatangan pertama.
-* [ ] **Daftar Unit Kerja Pengusung**: Mengumpulkan daftar nama bidang, subbag, dan instalasi di RSUD Sidawangi yang aktif menjalin kemitraan.
+* [ ] **Daftar Unit Kerja Pengusung**: Mengumpulkan daftar nama bidang, subbag, dan instalasi di RSD Sidawangi yang aktif menjalin kemitraan.
 
 ---
 
@@ -378,15 +378,15 @@ erDiagram
   * Integrasi Tanda Tangan Elektronik (TTE) tersertifikasi kerja sama dengan BSrE / Balai Sertifikasi Elektronik BSSN.
   * Single Sign-On (SSO) akun pegawai RSUD.
 * **Fase 4 (Interoperabilitas Layanan)**:
-  * Integrasi data mitra rujukan dan asuransi ke dalam SIMRS RSUD Sidawangi.
+  * Integrasi data mitra rujukan dan asuransi ke dalam SIMRS RSD Sidawangi.
 
 ---
 
 ## Lampiran: Glosarium Istilah
 
-* **MoU (*Memorandum of Understanding*)**: Nota kesepahaman bersama antara RSUD Sidawangi dengan pihak mitra mengenai komitmen kerja sama umum.
+* **MoU (*Memorandum of Understanding*)**: Nota kesepahaman bersama antara RSD Sidawangi dengan pihak mitra mengenai komitmen kerja sama umum.
 * **PKS (*Perjanjian Kerja Sama*)**: Dokumen perjanjian operasional teknis turunan dari MoU yang memuat hak dan kewajiban rinci.
-* **Unit Pengusung**: Bidang, Bagian, atau Instalasi di lingkungan RSUD Sidawangi yang menginisiasi atau menjadi pelaksana teknis kerja sama (misal: Bagian Diklat, Bidang Pelayanan Medis).
+* **Unit Pengusung**: Bidang, Bagian, atau Instalasi di lingkungan RSD Sidawangi yang menginisiasi atau menjadi pelaksana teknis kerja sama (misal: Bagian Diklat, Bidang Pelayanan Medis).
 * **Gate**: Syarat kelengkapan mutlak yang wajib dipenuhi sebelum suatu MoU diizinkan berpindah ke tahapan berikutnya.
 * **Auto-Renewal**: Klausul perpanjangan otomatis masa berlaku perjanjian apabila tidak ada surat penolakan/keberatan dari salah satu pihak.
 * **Notice Period**: Batas waktu minimal pemberitahuan sebelum masa berlaku perjanjian habis (biasanya 30, 60, atau 90 hari) untuk menyatakan perpanjangan atau pengakhiran.

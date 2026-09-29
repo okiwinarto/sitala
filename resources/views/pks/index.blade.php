@@ -2,7 +2,7 @@
 
 @section('title', 'Perjanjian Kerja Sama (PKS) Teknis - SI TALA')
 @section('page-title', 'Perjanjian Kerja Sama (PKS) Teknis')
-@section('page-subtitle', 'Pengelolaan dokumen perjanjian operasional teknis turunan dari MoU induk di lingkungan RSUD Sidawangi')
+@section('page-subtitle', 'Pengelolaan dokumen perjanjian operasional teknis turunan dari MoU induk di lingkungan RSD Sidawangi')
 
 @section('content')
 <div class="space-y-6 pb-12" x-data="{ editModalOpen: false, editPks: {} }">

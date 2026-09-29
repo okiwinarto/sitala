@@ -2,7 +2,7 @@
 
 @section('title', 'Impor Data Eksisting MoU - SI TALA')
 @section('page-title', 'Impor Data Eksisting MoU')
-@section('page-subtitle', 'Migrasi data ratusan kerja sama lama ke dalam SI TALA RSUD Sidawangi secara instan')
+@section('page-subtitle', 'Migrasi data ratusan kerja sama lama ke dalam SI TALA RSD Sidawangi secara instan')
 
 @section('content')
 <div class="space-y-6">
@@ -131,7 +131,7 @@
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">D</td>
                             <td class="py-2.5 px-3 font-semibold text-slate-800">Kode Unit Pengusung</td>
                             <td class="py-2.5 px-3 font-bold text-rose-600">Wajib</td>
-                            <td class="py-2.5 px-3 text-slate-600">Kode unit kerja RSUD Sidawangi (contoh: <code>DIKLAT</code>, <code>YANMED</code>, <code>FARMASI</code>, <code>HUMAS</code>)</td>
+                            <td class="py-2.5 px-3 text-slate-600">Kode unit kerja RSD Sidawangi (contoh: <code>DIKLAT</code>, <code>YANMED</code>, <code>FARMASI</code>, <code>HUMAS</code>)</td>
                         </tr>
                         <tr>
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">E</td>
@@ -141,9 +141,9 @@
                         </tr>
                         <tr>
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">F</td>
-                            <td class="py-2.5 px-3 font-semibold text-slate-800">Nomor Resmi MoU RSUD Sidawangi</td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-800">Nomor Resmi MoU RSD Sidawangi</td>
                             <td class="py-2.5 px-3 font-bold text-rose-600">Wajib</td>
-                            <td class="py-2.5 px-3 text-slate-600">Nomor naskah dinas resmi dari pihak RSUD Sidawangi (contoh: <code>045/MoU/RSUD/2024</code>)</td>
+                            <td class="py-2.5 px-3 text-slate-600">Nomor naskah dinas resmi dari pihak RSD Sidawangi (contoh: <code>045/MoU/RSUD/2024</code>)</td>
                         </tr>
                         <tr>
                             <td class="py-2.5 px-3 font-mono font-bold text-slate-500">G</td>
@@ -195,7 +195,7 @@
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
                 <p class="font-bold text-slate-800">Aturan Pengimporan Otomatis Sistem:</p>
                 <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-500">
-                    <li>Sistem mendukung dua jenis nomor resmi: <strong>Nomor Resmi RSUD Sidawangi</strong> (Kolom F) dan <strong>Nomor Resmi MoU Mitra</strong> (Kolom G). Berkas template lama (12 kolom) tetap didukung secara otomatis (*backward-compatible*).</li>
+                    <li>Sistem mendukung dua jenis nomor resmi: <strong>Nomor Resmi RSD Sidawangi</strong> (Kolom F) dan <strong>Nomor Resmi MoU Mitra</strong> (Kolom G). Berkas template lama (12 kolom) tetap didukung secara otomatis (*backward-compatible*).</li>
                     <li>Seluruh data yang diimpor akan langsung berstatus <strong>MoU Aktif (Tahap 6: Selesai / Aktif)</strong> jika tanggal berakhir belum lewat.</li>
                     <li>Jika tanggal berakhir sudah lewat pada saat diimpor, sistem secara cerdas akan menetapkan status sebagai <strong>Kedaluwarsa</strong>.</li>
                     <li>Sistem akan meng-generate nomor referensi registrasi internal (contoh: <code>TALA/2026/0001</code>) untuk setiap baris data yang diimpor secara otomatis.</li>

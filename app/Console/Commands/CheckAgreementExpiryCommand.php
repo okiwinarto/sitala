@@ -231,7 +231,7 @@ class CheckAgreementExpiryCommand extends Command
                     ]);
 
                     $subject = "🚨 [ESKALASI PIMPINAN] MoU Tertahan Lebih Dari 21 Hari ({$agr->reference_no})";
-                    $message = "ESKALASI PIMPINAN: Usulan MoU '{$agr->title}' bersama mitra {$agr->partner?->name} telah tertahan selama {$daysInStage} hari pada {$agr->stage_name}. Proses ini membutuhkan atensi dan arahan dari Pimpinan RSUD Sidawangi.";
+                    $message = "ESKALASI PIMPINAN: Usulan MoU '{$agr->title}' bersama mitra {$agr->partner?->name} telah tertahan selama {$daysInStage} hari pada {$agr->stage_name}. Proses ini membutuhkan atensi dan arahan dari Pimpinan RSD Sidawangi.";
 
                     // Eskalasi khusus menyertakan Pimpinan / Direktur
                     $recipients = $this->getRecipientsForAgreement($agr, true);

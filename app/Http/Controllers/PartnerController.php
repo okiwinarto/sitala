@@ -11,7 +11,7 @@ use Illuminate\View\View;
 class PartnerController extends Controller
 {
     /**
-     * Tampilkan daftar mitra kerja sama RSUD Sidawangi.
+     * Tampilkan daftar mitra kerja sama RSD Sidawangi.
      */
     public function index(Request $request): View
     {

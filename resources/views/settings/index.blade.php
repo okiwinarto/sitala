@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaturan Sistem SI TALA - RSUD Sidawangi')
+@section('title', 'Pengaturan Sistem SI TALA - RSD Sidawangi')
 @section('page-title', 'Pengaturan Sistem')
 @section('page-subtitle', 'Konfigurasi parameter operasional rumah sakit, ambang batas pengingat, dan gateway notifikasi multi-kanal')
 

@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     /**
-     * Dashboard Eksekutif & Ringkasan Kemitraan RSUD Sidawangi.
+     * Dashboard Eksekutif & Ringkasan Kemitraan RSD Sidawangi.
      */
     public function index(Request $request): View
     {

@@ -124,7 +124,7 @@ class AgreementReportService
         $report = $this->getReportData($filters);
         $agreements = $report['agreements'];
         $stats = $report['stats'];
-        $deptName = $report['selectedDepartment'] ? $report['selectedDepartment']->name : 'Seluruh Unit / RSUD Sidawangi';
+        $deptName = $report['selectedDepartment'] ? $report['selectedDepartment']->name : 'Seluruh Unit / RSD Sidawangi';
         $statusLabel = !empty($filters['status']) && $filters['status'] !== 'all' ? strtoupper($filters['status']) : 'SEMUA STATUS';
 
         $spreadsheet = new Spreadsheet();
@@ -134,14 +134,14 @@ class AgreementReportService
         // Font standar
         $spreadsheet->getDefaultStyle()->getFont()->setName('Calibri')->setSize(10);
 
-        // Header RSUD Sidawangi (KOP)
+        // Header RSD Sidawangi (KOP)
         $sheet->mergeCells('A1:M1');
         $sheet->setCellValue('A1', 'PEMERINTAH DAERAH PROVINSI JAWA BARAT');
         $sheet->getStyle('A1')->getFont()->setSize(12)->setBold(true);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $sheet->mergeCells('A2:M2');
-        $sheet->setCellValue('A2', 'RUMAH SAKIT UMUM DAERAH SIDAWANGI');
+        $sheet->setCellValue('A2', 'RUMAH SAKIT DAERAH SIDAWANGI');
         $sheet->getStyle('A2')->getFont()->setSize(14)->setBold(true)->getColor()->setRGB('0F766E');
         $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
@@ -184,7 +184,7 @@ class AgreementReportService
         $headers = [
             'A' => 'NO',
             'B' => 'NO. REGISTRASI',
-            'C' => 'NO. RESMI RSUD SIDAWANGI',
+            'C' => 'NO. RESMI RSD SIDAWANGI',
             'D' => 'NO. RESMI MITRA',
             'E' => 'JUDUL KERJA SAMA',
             'F' => 'MITRA KERJA SAMA',
@@ -276,7 +276,7 @@ class AgreementReportService
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
-        $filename = 'Laporan_MoU_RSUD_Sidawangi_' . date('Ymd_His') . '.xlsx';
+        $filename = 'Laporan_MoU_RSD_Sidawangi_' . date('Ymd_His') . '.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
@@ -302,7 +302,7 @@ class AgreementReportService
             'defaultFont' => 'sans-serif',
         ]);
 
-        $filename = 'Laporan_MoU_RSUD_Sidawangi_' . date('Ymd_His') . '.pdf';
+        $filename = 'Laporan_MoU_RSD_Sidawangi_' . date('Ymd_His') . '.pdf';
 
         return $pdf->download($filename);
     }

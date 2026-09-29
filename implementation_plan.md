@@ -1,5 +1,5 @@
 # Rencana Implementasi: SI TALA — Sistem Informasi Tindak Lanjut Kerja Sama
-**Instansi:** RSUD Sidawangi · **Fokus:** Fase 1 (Manajemen MoU) · **Versi:** 1.0 · **Tanggal:** 28 September 2026
+**Instansi:** RSD Sidawangi · **Fokus:** Fase 1 (Manajemen MoU) · **Versi:** 1.0 · **Tanggal:** 28 September 2026
 
 Rencana implementasi ini dirancang secara sistematis ke dalam **8 Tahap Pengembangan** yang terstruktur, bertahap, dan dapat diuji secara mandiri pada setiap tahapannya, selaras dengan dokumen [prd.md](file:///c:/laragon/www/sitala/prd.md) (Versi 1.1).
 
@@ -21,7 +21,7 @@ graph LR
 | Tahap | Fokus Utama | Estimasi Keluaran | Status |
 | :---: | :--- | :--- | :---: |
 | **Tahap 1** | Inisialisasi Proyek, Konfigurasi Lingkungan & Desain Sistem UI | Proyek Laravel 11/12 aktif, layout Blade, Tailwind CSS, Alpine.js, Git | ✅ Selesai |
-| **Tahap 2** | Skema Basis Data, Model Eloquent & Seeder Komprehensif | Seluruh tabel migrasi, relasi model, data master awal (RSUD Sidawangi) | ✅ Selesai |
+| **Tahap 2** | Skema Basis Data, Model Eloquent & Seeder Komprehensif | Seluruh tabel migrasi, relasi model, data master awal (RSD Sidawangi) | ✅ Selesai |
 | **Tahap 3** | Autentikasi, Hak Akses (RBAC), Profil & Manajemen Master Data | Login, manajemen user, unit pengusung, mitra, master template persyaratan | ✅ Selesai |
 | **Tahap 4** | Siklus Proses 6 Tahap MoU & Engine Validasi *Gate* | Alur Tahap 1 s/d 5, form TTD, Kanban & Tabel, rollback dengan alasan | ✅ Selesai |
 | **Tahap 5** | Manajemen Berkas Aman & In-App PDF Document Viewer | Storage privat, otorisasi unduhan, peninjau PDF instan di browser | ✅ Selesai |
@@ -43,7 +43,7 @@ graph LR
 * **1.2 Setup Frontend Toolchain**:
   * Konfigurasi Vite, Tailwind CSS, dan Alpine.js.
   * Penambahan font Google modern (**Plus Jakarta Sans**).
-  * Konfigurasi palet warna identitas RSUD Sidawangi (Teal/Emerald `#0f766e`, Slate/Neutral hangat).
+  * Konfigurasi palet warna identitas RSD Sidawangi (Teal/Emerald `#0f766e`, Slate/Neutral hangat).
 * **1.3 Kerangka Tata Letak Utama (Master Layout Blade)**:
   * Layout responsif: Sidebar navigasi gelap, Header terang (memuat search bar, icon bell notifikasi dengan badge indikator, dan menu profil pengguna).
   * Komponen reusable: Card kontras, Modal dialog (Alpine.js), Toast notifikasi, Lencana status (*status badges*), Breadcrumbs, dan tombol aksi standar.
@@ -64,7 +64,7 @@ graph LR
   * Pembuatan query scopes (contoh: `scopeActive()`, `scopeExpiringSoon()`, `scopeByDepartment()`).
 * **2.3 Database Seeders**:
   * Seeder Pengguna Default (5 peran: Admin IT, Humas, Legal, Direktur/Pimpinan, PIC Unit Diklat).
-  * Seeder Unit Kerja RSUD Sidawangi (Bagian Diklat, Bidang Pelayanan Medis, Bidang Keperawatan, Instalasi Farmasi, dll.).
+  * Seeder Unit Kerja RSD Sidawangi (Bagian Diklat, Bidang Pelayanan Medis, Bidang Keperawatan, Instalasi Farmasi, dll.).
   * Seeder Template Persyaratan Bawaan berdasarkan kategori mitra (Pendidikan, Faskes Rujukan, Vendor/Pengadaan, Pemerintahan).
   * Seeder Pengaturan Default (`settings`: batas stalled 14 hari, ambang pengingat, format nomor registrasi).
 
@@ -83,7 +83,7 @@ graph LR
 * **3.3 Modul Manajemen Pengguna (Admin IT)**:
   * CRUD akun staf RSUD: penetapan peran, penugasan unit kerja, dan toggle aktif/nonaktif.
 * **3.4 Modul Master Unit Pengusung & Mitra**:
-  * CRUD Unit Kerja RSUD Sidawangi.
+  * CRUD Unit Kerja RSD Sidawangi.
   * CRUD Mitra Kerja Sama: pencatatan nama instansi, kategori mitra, alamat lengkap, dan narahubung PIC.
   * Halaman Detail Profil Mitra: menampilkan daftar riwayat seluruh MoU yang pernah dijalin.
 * **3.5 Manajemen Master Template Checklist Persyaratan**:

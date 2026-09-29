@@ -239,7 +239,7 @@ class NotificationEngineAndSchedulerTest extends TestCase
 
         // Check digest was sent
         $this->assertDatabaseHas('notification_logs', [
-            'subject' => "📊 [Ringkasan Mingguan SI TALA] Status Kerja Sama RSUD Sidawangi (" . Carbon::today()->translatedFormat('d F Y') . ")",
+            'subject' => "📊 [Ringkasan Mingguan SI TALA] Status Kerja Sama RSD Sidawangi (" . Carbon::today()->translatedFormat('d F Y') . ")",
         ]);
     }
 

@@ -185,7 +185,7 @@ class DashboardAndAuditTrailTest extends TestCase
 
         // Admin updates settings
         $responseUpdate = $this->actingAs($this->admin)->put(route('settings.update'), [
-            'institution_name' => 'RSUD Sidawangi Provinsi Jawa Barat - Terakreditasi Paripurna',
+            'institution_name' => 'RSD Sidawangi Provinsi Jawa Barat - Terakreditasi Paripurna',
             'hospital_code' => '3209014',
             'official_notification_email' => 'kemitraan@rsudsidawangi.id',
             'default_notice_period_days' => 45,
@@ -202,7 +202,7 @@ class DashboardAndAuditTrailTest extends TestCase
 
         // Check value in Setting model
         $this->assertEquals(
-            'RSUD Sidawangi Provinsi Jawa Barat - Terakreditasi Paripurna',
+            'RSD Sidawangi Provinsi Jawa Barat - Terakreditasi Paripurna',
             Setting::get('institution_name')
         );
         $this->assertEquals(45, Setting::get('default_notice_period_days'));

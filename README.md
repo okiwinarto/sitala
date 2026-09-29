@@ -1,5 +1,5 @@
 # SI TALA (Sistem Informasi Tata Kelola Kerja Sama)
-### Rumah Sakit Umum Daerah Sidawangi Provinsi Jawa Barat
+### Rumah Sakit Daerah Sidawangi Provinsi Jawa Barat
 
 [![Laravel](https://img.shields.io/badge/Laravel-11%2F12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
@@ -12,7 +12,7 @@
 
 ## 📌 Ringkasan Eksekutif
 
-**SI TALA** adalah platform tata kelola naskah kerja sama (MoU dan PKS) yang dibangun khusus untuk **RSUD Sidawangi Provinsi Jawa Barat**. Sistem ini mengotomatisasi siklus hidup dokumen kerja sama dari inisiasi awal hingga evaluasi berkala, menjamin keamanan arsip privat, memfasilitasi koordinasi lintas bagian (Humas, Legal, Unit Pengusung, dan Direksi), serta memenuhi kepatuhan standar akreditasi rumah sakit Kementerian Kesehatan RI (**STARKES - Tata Kelola Rumah Sakit / TKRS 6 & TKRS 7**).
+**SI TALA** adalah platform tata kelola naskah kerja sama (MoU dan PKS) yang dibangun khusus untuk **RSD Sidawangi Provinsi Jawa Barat**. Sistem ini mengotomatisasi siklus hidup dokumen kerja sama dari inisiasi awal hingga evaluasi berkala, menjamin keamanan arsip privat, memfasilitasi koordinasi lintas bagian (Humas, Legal, Unit Pengusung, dan Direksi), serta memenuhi kepatuhan standar akreditasi rumah sakit Kementerian Kesehatan RI (**STARKES - Tata Kelola Rumah Sakit / TKRS 6 & TKRS 7**).
 
 ---
 
@@ -23,7 +23,7 @@
 - **Tahap 2 - Pengumpulan Persyaratan:** Manajemen checklist syarat administratif & teknis dengan validasi checklist interaktif.
 - **Tahap 3 - Drafting Awal:** Penyusunan dan penelaahan substansi naskah kerja sama bersama bagian Hukum (Legal).
 - **Tahap 4 - Drafting Akhir:** Finalisasi redaksional klausul kerja sama dan telaah hukum.
-- **Tahap 5 - Pengajuan TTD Direktur:** Proses persetujuan pimpinan, pencatatan **Nomor Resmi MoU Ganda (No. Resmi RSUD Sidawangi & No. Resmi Mitra Pihak Kedua)**, validasi dokumen basah/elektronik, dan input tanggal penandatanganan.
+- **Tahap 5 - Pengajuan TTD Direktur:** Proses persetujuan pimpinan, pencatatan **Nomor Resmi MoU Ganda (No. Resmi RSD Sidawangi & No. Resmi Mitra Pihak Kedua)**, validasi dokumen basah/elektronik, dan input tanggal penandatanganan.
 - **Tahap 6 - Selesai & Aktif:** Manajemen masa berlaku, perhitungan otomatis countdown kedaluwarsa, pemantauan status renewal otomatis (*Auto-Renewal*), dan riwayat perpanjangan (*addendum*).
 
 ### 2. 📑 Manajemen PKS Teknis Turunan
@@ -39,7 +39,7 @@
   1. Pemenuhan Hak & Kewajiban Perjanjian.
   2. Ketepatan Waktu Pelaksanaan / Layanan.
   3. Kualitas Komunikasi & Responsivitas Koordinasi.
-  4. Kepatuhan Standar RSUD Sidawangi & Regulasi.
+  4. Kepatuhan Standar RSD Sidawangi & Regulasi.
   5. Manfaat / Dampak Mutu bagi Pasien & RSUD.
 - Rekomendasi tindak lanjut formal: Perpanjang tanpa catatan, perpanjang dengan addendum, tinjau ulang direksi, atau tidak diperpanjang.
 
@@ -51,10 +51,10 @@
 
 ### 6. 📊 Pusat Pelaporan & Rekapitulasi Data (*Reporting*)
 - Pratinjau interaktif data kemitraan dengan filter dinamis: Bagian pengusung, status MoU, kategori, mitra kerja sama, dan tipe STARKES.
-- Menampilkan penomoran resmi ganda: **No. Resmi RSUD Sidawangi** dan **No. Resmi Mitra Pihak Kedua**.
+- Menampilkan penomoran resmi ganda: **No. Resmi RSD Sidawangi** dan **No. Resmi Mitra Pihak Kedua**.
 - Menampilkan rincian **PIC Mitra** (Nama PIC, nomor telepon, dan email narahubung pihak kedua).
 - **Ekspor Excel (.xlsx):** Format rapi berstandar Kop Resmi Pemprov Jabar, metrik ringkasan, kolom terpisah Nomor Resmi RSUD & Mitra, serta kontak PIC Mitra.
-- **Ekspor PDF Resmi:** Dokumen cetak siap tanda tangan berformat Kop Surat Resmi RSUD Sidawangi Provinsi Jawa Barat dengan identitas kedua nomor resmi.
+- **Ekspor PDF Resmi:** Dokumen cetak siap tanda tangan berformat Kop Surat Resmi RSD Sidawangi Provinsi Jawa Barat dengan identitas kedua nomor resmi.
 
 ### 7. 🔔 Mesin Notifikasi & Peringatan Kedaluwarsa Otomatis
 - Scheduler otomatis mendeteksi perjanjian yang akan habis masa berlakunya pada **H-90, H-60, dan H-30 hari**.
@@ -125,7 +125,7 @@ cp .env.example .env
 
 Buka berkas `.env` dan sesuaikan koneksi database Anda:
 ```env
-APP_NAME="SI TALA RSUD Sidawangi"
+APP_NAME="SI TALA RSD Sidawangi"
 APP_TIMEZONE=Asia/Jakarta
 APP_URL=http://localhost:8000
 
@@ -244,13 +244,13 @@ sitala/
 
 ## 📄 Lisensi
 
-Platform SI TALA RSUD Sidawangi dirilis di bawah lisensi [MIT License](LICENSE).
+Platform SI TALA RSD Sidawangi dirilis di bawah lisensi [MIT License](LICENSE).
 
 ---
 
 ## 🏥 Kontak & Dukungan
 **Sub Bagian Hukum, Organisasi, dan Pemasaran (Humas)**  
-**RSUD Sidawangi Provinsi Jawa Barat**  
+**RSD Sidawangi Provinsi Jawa Barat**  
 Jl. Mayjen Sutoyo No. 1, Cirebon, Jawa Barat  
 Email: [humas@rsudsidawangi.id](mailto:humas@rsudsidawangi.id)  
 Website Resmi: [rsudsidawangi.jabarprov.go.id](https://rsudsidawangi.jabarprov.go.id)

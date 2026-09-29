@@ -120,7 +120,7 @@ class AgreementStageService
                 }
                 if (empty($agreement->department_id)) {
                     $canAdvance = false;
-                    $blockers[] = 'Unit kerja pengusung RSUD Sidawangi wajib ditentukan.';
+                    $blockers[] = 'Unit kerja pengusung RSD Sidawangi wajib ditentukan.';
                 }
                 break;
 

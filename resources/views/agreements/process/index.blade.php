@@ -72,7 +72,7 @@
 
     <!-- View Mode 1: KANBAN BOARD -->
     @if($viewMode === 'kanban')
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 overflow-x-auto pb-4">
+    <div class="flex overflow-x-auto pb-4 gap-4 items-start xl:grid xl:grid-cols-5">
         @php
             $stagesConfig = [
                 '1' => ['title' => '1. Penjajakan Awal', 'pic' => 'Humas / Unit', 'color' => 'teal', 'border' => 'border-teal-500'],
@@ -85,7 +85,7 @@
 
         @foreach($stagesConfig as $sKey => $sConf)
             @php $columnItems = $kanbanColumns[$sKey] ?? collect(); @endphp
-            <div class="bg-slate-100/80 rounded-2xl p-3 border border-slate-200/80 flex flex-col min-w-[280px]">
+            <div class="bg-slate-100/80 rounded-2xl p-3 border border-slate-200/80 flex flex-col w-[300px] shrink-0 xl:w-auto xl:min-w-0">
                 <!-- Column Header -->
                 <div class="p-2 border-b border-slate-200/80 flex items-center justify-between mb-3">
                     <div>

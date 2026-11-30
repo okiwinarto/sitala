@@ -5,9 +5,11 @@ namespace App\Services\Notification\Channels;
 use App\Models\Agreement;
 use App\Models\User;
 use App\Services\Notification\NotificationChannelInterface;
-use Exception;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class TelegramChannel implements NotificationChannelInterface
 {
@@ -22,18 +24,23 @@ class TelegramChannel implements NotificationChannelInterface
             ];
         }
 
-        $botToken = env('TELEGRAM_BOT_TOKEN');
-        $text = "🔔 *SI TALA — RSD Sidawangi*\n*{$subject}*\n\n{$message}";
+        $botToken = $this->resolveStoredSecret(\App\Models\Setting::get('telegram_bot_token'))
+            ?: config('services.telegram.bot_token');
+        $safeSubject = htmlspecialchars($subject, ENT_QUOTES, 'UTF-8');
+        $safeMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        $text = "🔔 <b>SI TALA — RSD Sidawangi</b>\n<b>{$safeSubject}</b>\n\n{$safeMessage}";
 
         if (!empty($botToken)) {
             try {
-                $response = Http::timeout(5)->post("https://api.telegram.org/bot{$botToken}/sendMessage", [
+                $response = Http::timeout(10)->post("https://api.telegram.org/bot{$botToken}/sendMessage", [
                     'chat_id' => $chatId,
                     'text' => $text,
-                    'parse_mode' => 'Markdown',
+                    'parse_mode' => 'HTML',
                 ]);
 
-                if ($response->successful()) {
+                $data = $response->json();
+
+                if ($response->successful() && ($data['ok'] ?? false) !== false) {
                     return [
                         'status' => 'sent',
                         'recipient' => "Telegram: {$chatId}",
@@ -41,12 +48,14 @@ class TelegramChannel implements NotificationChannelInterface
                     ];
                 }
 
+                $errorReason = $data['description'] ?? $response->body();
+
                 return [
                     'status' => 'failed',
                     'recipient' => "Telegram: {$chatId}",
-                    'error_message' => 'Telegram API Error: ' . $response->body(),
+                    'error_message' => 'Telegram API Error: ' . $errorReason,
                 ];
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 return [
                     'status' => 'failed',
                     'recipient' => "Telegram: {$chatId}",
@@ -55,7 +64,15 @@ class TelegramChannel implements NotificationChannelInterface
             }
         }
 
-        // Mode simulasi aman (local / sandbox / test)
+        if (! app()->environment(['local', 'testing'])) {
+            return [
+                'status' => 'failed',
+                'recipient' => "Telegram: {$chatId}",
+                'error_message' => 'Token Bot Telegram belum dikonfigurasi pada lingkungan produksi.',
+            ];
+        }
+
+        // Mode simulasi aman (hanya local / testing)
         Log::info("Telegram notification simulated for chat {$chatId}: {$subject}");
 
         return [
@@ -63,5 +80,18 @@ class TelegramChannel implements NotificationChannelInterface
             'recipient' => "Telegram: {$chatId}",
             'error_message' => null,
         ];
+    }
+
+    protected function resolveStoredSecret(?string $value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (DecryptException) {
+            return $value;
+        }
     }
 }

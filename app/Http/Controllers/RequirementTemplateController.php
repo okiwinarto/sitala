@@ -15,7 +15,11 @@ class RequirementTemplateController extends Controller
      */
     public function index(Request $request): View
     {
-        $selectedCategory = $request->input('category', 'pendidikan');
+        $allowedCategories = ['pendidikan', 'faskes', 'vendor', 'pemerintah', 'lainnya'];
+        $requestedCategory = (string) $request->input('category', 'pendidikan');
+        $selectedCategory = in_array($requestedCategory, $allowedCategories, true)
+            ? $requestedCategory
+            : 'pendidikan';
 
         $templates = RequirementTemplate::where('partner_category', $selectedCategory)
             ->orderBy('order_index')
@@ -26,6 +30,7 @@ class RequirementTemplateController extends Controller
             'faskes' => RequirementTemplate::where('partner_category', 'faskes')->count(),
             'vendor' => RequirementTemplate::where('partner_category', 'vendor')->count(),
             'pemerintah' => RequirementTemplate::where('partner_category', 'pemerintah')->count(),
+            'lainnya' => RequirementTemplate::where('partner_category', 'lainnya')->count(),
         ];
 
         return view('templates.index', compact('templates', 'selectedCategory', 'categoryCounts'));

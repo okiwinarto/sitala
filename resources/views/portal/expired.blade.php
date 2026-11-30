@@ -20,23 +20,11 @@
         
         <h2 class="text-xl font-extrabold text-slate-900 mb-2">Tautan Telah Kedaluwarsa</h2>
         <p class="text-sm text-slate-600 mb-6">
-            Masa berlaku tautan portal unggah mandiri berkas untuk <strong>{{ $agreement->partner->name }}</strong> telah berakhir demi alasan keamanan data.
+            Masa berlaku tautan portal unggah mandiri berkas kerja sama ini telah berakhir atau sudah tidak aktif demi alasan keamanan data.
         </p>
 
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-600 space-y-2 mb-6">
-            <p><strong>Judul MoU:</strong> {{ $agreement->title }}</p>
-            <p><strong>No. Registrasi:</strong> {{ $agreement->reference_no }}</p>
-            @if($agreement->official_no)
-                <p><strong>No. Resmi RSD:</strong> {{ $agreement->official_no }}</p>
-            @endif
-            @if($agreement->partner_official_no)
-                <p><strong>No. Resmi Mitra:</strong> {{ $agreement->partner_official_no }}</p>
-            @endif
-            <p><strong>Unit Pengusung:</strong> {{ $agreement->department->name }}</p>
-        </div>
-
         <div class="text-xs text-slate-500">
-            Silakan hubungi staf <strong>Bagian Humas / Kerja Sama RSD Sidawangi</strong> untuk meminta tautan (*magic link*) baru.
+            Silakan hubungi staf <strong>Bagian Humas / Kerja Sama RSD Sidawangi</strong> untuk meminta tautan (<em>magic link</em>) baru.
         </div>
     </div>
 

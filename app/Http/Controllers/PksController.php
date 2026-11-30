@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Agreement;
 use App\Models\Department;
 use App\Models\Pks;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,13 +15,28 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PksController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Tampilkan daftar rekapitulasi seluruh PKS teknis di RSD Sidawangi.
      */
     public function index(Request $request): View
     {
+        $user = auth()->user();
+        $isUnitScoped = in_array($user->role, ['unit', 'pic'], true);
+        $applyUnitScope = function ($q) use ($isUnitScoped, $user): void {
+            if ($isUnitScoped) {
+                if ($user->department_id !== null) {
+                    $q->where('department_id', $user->department_id);
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            }
+        };
+
         $query = Pks::with(['agreement.partner', 'department', 'creator'])
             ->latest('start_date');
+        $applyUnitScope($query);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -49,14 +65,29 @@ class PksController extends Controller
         $pksList = $query->paginate(15)->withQueryString();
 
         // Statistik Ringkas PKS
+        $kpiTotal = Pks::query();
+        $applyUnitScope($kpiTotal);
+        $kpiAktif = Pks::where('status', 'aktif');
+        $applyUnitScope($kpiAktif);
+        $kpiSelesai = Pks::where('status', 'selesai');
+        $applyUnitScope($kpiSelesai);
+        $kpiNilai = Pks::where('status', 'aktif');
+        $applyUnitScope($kpiNilai);
+
         $kpi = [
-            'total' => Pks::count(),
-            'aktif' => Pks::where('status', 'aktif')->count(),
-            'selesai' => Pks::where('status', 'selesai')->count(),
-            'total_nilai' => Pks::where('status', 'aktif')->sum('contract_value'),
+            'total' => $kpiTotal->count(),
+            'aktif' => $kpiAktif->count(),
+            'selesai' => $kpiSelesai->count(),
+            'total_nilai' => $kpiNilai->sum('contract_value'),
         ];
 
-        $departments = Department::orderBy('name')->get();
+        $departmentsQuery = Department::orderBy('name');
+        if ($isUnitScoped) {
+            $user->department_id !== null
+                ? $departmentsQuery->where('id', $user->department_id)
+                : $departmentsQuery->whereRaw('1 = 0');
+        }
+        $departments = $departmentsQuery->get();
 
         return view('pks.index', compact('pksList', 'kpi', 'departments'));
     }
@@ -66,6 +97,7 @@ class PksController extends Controller
      */
     public function store(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('managePks', $agreement);
         $validated = $request->validate([
             'pks_number' => ['required', 'string', 'max:100', 'unique:pks,pks_number'],
             'title' => ['required', 'string', 'max:255'],
@@ -131,6 +163,7 @@ class PksController extends Controller
      */
     public function update(Request $request, Pks $pk): RedirectResponse
     {
+        $this->authorize('managePks', $pk->agreement);
         $validated = $request->validate([
             'pks_number' => ['required', 'string', 'max:100', 'unique:pks,pks_number,' . $pk->id],
             'title' => ['required', 'string', 'max:255'],
@@ -146,28 +179,42 @@ class PksController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
+        $oldFilePath = $pk->file_path;
+        $newFilePath = null;
+        $newFileName = $pk->file_name;
+
         if ($request->hasFile('file')) {
-            if ($pk->file_path && Storage::disk('local')->exists($pk->file_path)) {
-                Storage::disk('local')->delete($pk->file_path);
-            }
             $uploaded = $request->file('file');
-            $pk->file_path = $uploaded->store("agreements/{$pk->agreement_id}/pks", 'local');
-            $pk->file_name = $uploaded->getClientOriginalName();
+            $newFilePath = $uploaded->store("agreements/{$pk->agreement_id}/pks", 'local');
+            $newFileName = $uploaded->getClientOriginalName();
         }
 
-        $pk->update([
-            'pks_number' => $validated['pks_number'],
-            'title' => $validated['title'],
-            'scope_of_work' => $validated['scope_of_work'] ?? null,
-            'department_id' => $validated['department_id'] ?? null,
-            'pic_name' => $validated['pic_name'] ?? null,
-            'pic_phone' => $validated['pic_phone'] ?? null,
-            'start_date' => $validated['start_date'],
-            'end_date' => $validated['end_date'],
-            'contract_value' => $validated['contract_value'] ?? null,
-            'status' => $validated['status'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        try {
+            $pk->update([
+                'pks_number' => $validated['pks_number'],
+                'title' => $validated['title'],
+                'scope_of_work' => $validated['scope_of_work'] ?? null,
+                'department_id' => $validated['department_id'] ?? $pk->department_id,
+                'pic_name' => $validated['pic_name'] ?? null,
+                'pic_phone' => $validated['pic_phone'] ?? null,
+                'start_date' => $validated['start_date'],
+                'end_date' => $validated['end_date'],
+                'contract_value' => $validated['contract_value'] ?? null,
+                'status' => $validated['status'],
+                'file_path' => $newFilePath ?? $pk->file_path,
+                'file_name' => $newFileName,
+                'notes' => $validated['notes'] ?? null,
+            ]);
+        } catch (\Throwable $e) {
+            if ($newFilePath !== null && Storage::disk('local')->exists($newFilePath)) {
+                Storage::disk('local')->delete($newFilePath);
+            }
+            throw $e;
+        }
+
+        if ($newFilePath !== null && $oldFilePath && Storage::disk('local')->exists($oldFilePath)) {
+            Storage::disk('local')->delete($oldFilePath);
+        }
 
         ActivityLog::log('pks.updated', $pk->agreement, [
             'pks_id' => $pk->id,
@@ -182,6 +229,8 @@ class PksController extends Controller
      */
     public function destroy(Pks $pk): RedirectResponse
     {
+        $this->authorize('managePks', $pk->agreement);
+
         $agreement = $pk->agreement;
         $num = $pk->pks_number;
         $pk->delete();
@@ -198,13 +247,22 @@ class PksController extends Controller
      */
     public function download(Pks $pk): BinaryFileResponse|RedirectResponse
     {
+        $this->authorize('view', $pk->agreement);
+
         if (!$pk->hasFile()) {
             return back()->with('error', 'Berkas dokumen PKS tidak ditemukan pada server.');
         }
 
+        ActivityLog::log('pks.downloaded', $pk->agreement, [
+            'pks_id' => $pk->id,
+            'pks_number' => $pk->pks_number,
+        ]);
+
+        $safeFileName = preg_replace('/[\\\\\\/\\x00-\\x1F]/', '_', (string) ($pk->file_name ?: "PKS_{$pk->pks_number}.pdf"));
+
         return response()->download(
             Storage::disk('local')->path($pk->file_path),
-            $pk->file_name ?: "PKS_{$pk->pks_number}.pdf"
+            $safeFileName
         );
     }
 }

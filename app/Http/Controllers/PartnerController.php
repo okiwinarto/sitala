@@ -121,8 +121,9 @@ class PartnerController extends Controller
      */
     public function destroy(Partner $partner): RedirectResponse
     {
-        if ($partner->agreements()->count() > 0) {
-            return back()->with('error', "Penolakan Sistem (FR-11): Mitra {$partner->name} tidak dapat dihapus karena telah memiliki {$partner->agreements()->count()} riwayat dokumen MoU.");
+        $agreementCount = $partner->agreements()->withTrashed()->count();
+        if ($agreementCount > 0) {
+            return back()->with('error', "Penolakan Sistem (FR-11): Mitra {$partner->name} tidak dapat dihapus karena telah memiliki {$agreementCount} riwayat dokumen MoU.");
         }
 
         $partner->delete();

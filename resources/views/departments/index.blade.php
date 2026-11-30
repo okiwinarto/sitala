@@ -106,7 +106,7 @@
                                 </button>
                                 
                                 @if($dept->agreements_count === 0)
-                                <form method="POST" action="{{ route('departments.destroy', $dept) }}" onsubmit="return confirm('Hapus unit kerja {{ $dept->name }}?')">
+                                <form method="POST" action="{{ route('departments.destroy', $dept) }}" data-confirm-name="{{ $dept->name }}" onsubmit="return confirm('Hapus unit kerja ' + this.dataset.confirmName + '?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus Unit">

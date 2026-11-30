@@ -5,9 +5,9 @@ namespace App\Services\Notification\Channels;
 use App\Models\Agreement;
 use App\Models\User;
 use App\Services\Notification\NotificationChannelInterface;
-use Exception;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class EmailChannel implements NotificationChannelInterface
 {
@@ -39,7 +39,7 @@ class EmailChannel implements NotificationChannelInterface
                 'recipient' => $email,
                 'error_message' => null,
             ];
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return [
                 'status' => 'failed',
                 'recipient' => $email,

@@ -49,7 +49,7 @@
                     <input type="email" 
                            id="email" 
                            name="email" 
-                           value="{{ old('email', 'admin@rsudsidawangi.id') }}" 
+                           value="{{ old('email') }}" 
                            required 
                            autofocus 
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-hidden focus:border-teal-600 focus:ring-3 focus:ring-teal-500/20 transition-all"
@@ -68,7 +68,6 @@
                     <input type="password" 
                            id="password" 
                            name="password" 
-                           value="password" 
                            required 
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-hidden focus:border-teal-600 focus:ring-3 focus:ring-teal-500/20 transition-all"
                            placeholder="••••••••">
@@ -80,7 +79,9 @@
                     <input type="checkbox" name="remember" class="w-4 h-4 rounded-sm text-teal-600 border-slate-300 focus:ring-teal-500">
                     <span class="text-xs text-slate-600 font-medium select-none">Ingat sesi saya</span>
                 </label>
+                @if(app()->isLocal())
                 <span class="text-[11px] text-slate-400">Password default: <code class="font-mono text-teal-700">password</code></span>
+                @endif
             </div>
 
             <button type="submit" 
@@ -90,7 +91,8 @@
             </button>
         </form>
 
-        <!-- Quick Demo Switcher -->
+        @if(app()->isLocal())
+        <!-- Quick Demo Switcher (Local Environment Only) -->
         <div class="mt-6 pt-5 border-t border-slate-100">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 text-center">Akun Uji Coba Cepat (Demo)</p>
             <div class="grid grid-cols-2 gap-2 text-xs" x-data>
@@ -112,6 +114,7 @@
                 </button>
             </div>
         </div>
+        @endif
     </div>
 </div>
 @endsection

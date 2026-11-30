@@ -339,7 +339,12 @@
             if (input.files && input.files[0]) {
                 const f = input.files[0];
                 const sizeKb = (f.size / 1024).toFixed(1);
-                display.innerHTML = `<strong class="text-teal-700 font-semibold">${f.name}</strong> (${sizeKb} KB)`;
+                display.textContent = '';
+                const strong = document.createElement('strong');
+                strong.className = 'text-teal-700 font-semibold';
+                strong.textContent = f.name;
+                display.appendChild(strong);
+                display.appendChild(document.createTextNode(` (${sizeKb} KB)`));
             } else {
                 display.innerText = 'Belum ada berkas yang dipilih';
             }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\NotificationLog;
+use App\Services\Notification\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -100,7 +101,7 @@ class ProfileController extends Controller
     /**
      * Kirim pesan uji coba per kanal.
      */
-    public function testChannel(Request $request): RedirectResponse
+    public function testChannel(Request $request, NotificationService $notificationService): RedirectResponse
     {
         $user = auth()->user();
         $channel = $request->input('channel');
@@ -116,17 +117,20 @@ class ProfileController extends Controller
             return back()->with('error', "Gagal: Data tujuan kanal {$channel} belum diisi di profil Anda.");
         }
 
-        $log = NotificationLog::create([
-            'user_id' => $user->id,
-            'channel' => $channel,
-            'recipient' => (string) $recipient,
-            'subject' => '[UJI COBA NOTIFIKASI] SI TALA RSD Sidawangi',
-            'message' => "Halo {$user->name}, ini adalah pesan simulasi uji coba kanal {$channel} dari SI TALA RSD Sidawangi. Pengingat Anda siap berfungsi.",
-            'status' => 'sent',
-            'sent_at' => now(),
-        ]);
+        $subject = '[UJI COBA NOTIFIKASI] SI TALA RSD Sidawangi';
+        $message = "Halo {$user->name}, ini adalah pesan uji coba kanal {$channel} dari SI TALA RSD Sidawangi. Sistem notifikasi Anda siap berfungsi.";
 
-        ActivityLog::log('notification.tested', $log, ['channel' => $channel]);
+        $results = $notificationService->send($user, $subject, $message, null, [$channel], true);
+        $log = $results[$channel] ?? null;
+
+        if ($log && $log->status === 'failed') {
+            ActivityLog::log('notification.tested_failed', $log, ['channel' => $channel, 'error' => $log->error_message]);
+            return back()->with('error', "Uji coba kanal " . ucfirst($channel) . " gagal: " . ($log->error_message ?? 'Terjadi kesalahan pada gateway.'));
+        }
+
+        if ($log) {
+            ActivityLog::log('notification.tested', $log, ['channel' => $channel]);
+        }
 
         return back()->with('success', "Pesan uji coba berhasil dikirim ke kanal " . ucfirst($channel) . " ({$recipient}).");
     }

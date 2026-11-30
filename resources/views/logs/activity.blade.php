@@ -182,7 +182,7 @@
                             <!-- Rincian Modal -->
                             <td class="py-3 px-4 sm:px-6 text-right whitespace-nowrap">
                                 @if(!empty($log->details))
-                                    <button @click="activePayload = {{ json_encode($log->details) }}; activeAction = '{{ $log->action }}'; activeActor = '{{ $log->user?->name ?? 'Sistem' }}'; payloadModal = true;"
+                                    <button @click="activePayload = {{ json_encode($log->details) }}; activeAction = @js($log->action); activeActor = @js($log->user?->name ?? 'Sistem'); payloadModal = true;"
                                             class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 font-bold text-[11px] transition-colors cursor-pointer">
                                         Lihat JSON
                                     </button>

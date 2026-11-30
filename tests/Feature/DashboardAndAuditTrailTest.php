@@ -104,7 +104,7 @@ class DashboardAndAuditTrailTest extends TestCase
 
     public function test_dashboard_filters_action_queue_for_legal_and_pimpinan(): void
     {
-        // Berkas di Tahap 2 (Telaah Hukum)
+        // Berkas di Tahap 3 (Drafting Awal - Tim Legal)
         $legalAgreement = Agreement::create([
             'reference_no' => 'TALA/LEGAL/001',
             'title' => 'Berkas Khusus Tim Legal',
@@ -113,7 +113,7 @@ class DashboardAndAuditTrailTest extends TestCase
             'created_by_id' => $this->humas->id,
             'type' => 'mou',
             'status' => 'proses',
-            'stage' => '2',
+            'stage' => '3',
             'stage_entered_at' => now(),
         ]);
 

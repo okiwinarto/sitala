@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -47,12 +48,20 @@ class AgreementReportService
             $query->where('partner_id', $filters['partner_id']);
         }
 
-        // Filter Rentang Tanggal Mulai / Berakhir
+        // Filter Rentang Tanggal Mulai / Berakhir (aman terhadap format tanggal tidak valid)
         if (!empty($filters['start_date'])) {
-            $query->whereDate('start_date', '>=', Carbon::parse($filters['start_date']));
+            try {
+                $query->whereDate('start_date', '>=', Carbon::parse($filters['start_date']));
+            } catch (\Throwable) {
+                // Abaikan format tanggal yang tidak valid
+            }
         }
         if (!empty($filters['end_date'])) {
-            $query->whereDate('end_date', '<=', Carbon::parse($filters['end_date']));
+            try {
+                $query->whereDate('end_date', '<=', Carbon::parse($filters['end_date']));
+            } catch (\Throwable) {
+                // Abaikan format tanggal yang tidak valid
+            }
         }
 
         // Filter Pencarian Teks
@@ -151,7 +160,7 @@ class AgreementReportService
         $sheet->getStyle('A3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $sheet->mergeCells('A4:M4');
-        $sheet->setCellValue('A4', "Unit Pengusung: {$deptName} | Status: {$statusLabel} | Tanggal Cetak: " . now()->translatedFormat('d F Y H:i') . " WIB");
+        $sheet->setCellValueExplicit('A4', self::sanitizeExcelValue("Unit Pengusung: {$deptName} | Status: {$statusLabel} | Tanggal Cetak: " . now()->translatedFormat('d F Y H:i') . " WIB"), DataType::TYPE_STRING);
         $sheet->getStyle('A4')->getFont()->setSize(9)->setItalic(true)->getColor()->setRGB('64748B');
         $sheet->getStyle('A4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
@@ -215,12 +224,12 @@ class AgreementReportService
 
         foreach ($agreements as $agr) {
             $sheet->setCellValue("A{$row}", $no++);
-            $sheet->setCellValue("B{$row}", $agr->reference_no);
-            $sheet->setCellValue("C{$row}", $agr->official_no ?: '-');
-            $sheet->setCellValue("D{$row}", $agr->partner_official_no ?: '-');
-            $sheet->setCellValue("E{$row}", $agr->title);
-            $sheet->setCellValue("F{$row}", $agr->partner?->name ?? '-');
-            $sheet->setCellValue("G{$row}", $agr->partner?->pic_name ?? '-');
+            $sheet->setCellValueExplicit("B{$row}", self::sanitizeExcelValue($agr->reference_no), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("C{$row}", self::sanitizeExcelValue($agr->official_no ?: '-'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("D{$row}", self::sanitizeExcelValue($agr->partner_official_no ?: '-'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("E{$row}", self::sanitizeExcelValue($agr->title), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("F{$row}", self::sanitizeExcelValue($agr->partner?->name ?? '-'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("G{$row}", self::sanitizeExcelValue($agr->partner?->pic_name ?? '-'), DataType::TYPE_STRING);
 
             $picContacts = [];
             if (!empty($agr->partner?->pic_phone)) {
@@ -229,18 +238,18 @@ class AgreementReportService
             if (!empty($agr->partner?->pic_email)) {
                 $picContacts[] = $agr->partner->pic_email;
             }
-            $sheet->setCellValue("H{$row}", !empty($picContacts) ? implode(' / ', $picContacts) : '-');
+            $sheet->setCellValueExplicit("H{$row}", self::sanitizeExcelValue(!empty($picContacts) ? implode(' / ', $picContacts) : '-'), DataType::TYPE_STRING);
 
-            $sheet->setCellValue("I{$row}", $agr->department?->name ?? '-');
-            $sheet->setCellValue("J{$row}", $agr->category);
-            $sheet->setCellValue("K{$row}", $agr->start_date ? $agr->start_date->format('d/m/Y') : '-');
-            $sheet->setCellValue("L{$row}", $agr->end_date ? $agr->end_date->format('d/m/Y') : '-');
+            $sheet->setCellValueExplicit("I{$row}", self::sanitizeExcelValue($agr->department?->name ?? '-'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("J{$row}", self::sanitizeExcelValue($agr->category), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("K{$row}", self::sanitizeExcelValue($agr->start_date ? $agr->start_date->format('d/m/Y') : '-'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("L{$row}", self::sanitizeExcelValue($agr->end_date ? $agr->end_date->format('d/m/Y') : '-'), DataType::TYPE_STRING);
             
             $statusText = strtoupper($agr->status);
             if ($agr->status === 'proses') {
                 $statusText .= " ({$agr->stage_name})";
             }
-            $sheet->setCellValue("M{$row}", $statusText);
+            $sheet->setCellValueExplicit("M{$row}", self::sanitizeExcelValue($statusText), DataType::TYPE_STRING);
 
             // Styling Alignment
             $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
@@ -298,12 +307,25 @@ class AgreementReportService
         $pdf->setPaper('A4', 'landscape');
         $pdf->setOption([
             'isHtml5ParserEnabled' => true,
-            'isRemoteEnabled' => true,
+            'isRemoteEnabled' => false,
             'defaultFont' => 'sans-serif',
         ]);
 
         $filename = 'Laporan_MoU_RSD_Sidawangi_' . date('Ymd_His') . '.pdf';
 
         return $pdf->download($filename);
+    }
+
+    /**
+     * Cegah Excel Formula Injection dengan memberi prefiks petik tunggal pada karakter pemicu formula.
+     */
+    public static function sanitizeExcelValue(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str)) {
+            return "'" . $str;
+        }
+
+        return $str;
     }
 }

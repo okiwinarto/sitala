@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Agreement;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Notification\NotificationService;
 use Carbon\Carbon;
@@ -29,19 +30,21 @@ class SendWeeklyDigestCommand extends Command
 
         $today = Carbon::today();
         $target90 = Carbon::today()->addDays(90);
+        $stalledDays = max(1, (int) Setting::get('stalled_warning_threshold_days', 14));
 
         $totalActive = Agreement::active()->count();
         $expiringCount = Agreement::expiringSoon(90)->count();
         $expiredCount = Agreement::expired()->count();
         $inProcessCount = Agreement::inProcess()->count();
 
-        // Cari MoU yang tertahan (> 14 hari)
+        // Cari MoU yang tertahan (> threshold warning)
         $stalledList = Agreement::inProcess()
             ->get()
-            ->filter(fn ($a) => $a->daysInCurrentStage() >= 14);
+            ->filter(fn ($a) => $a->daysInCurrentStage() >= $stalledDays);
 
         // Cari 5 MoU terdekat yang akan berakhir
-        $upcomingExpiring = Agreement::active()
+        $upcomingExpiring = Agreement::with('partner')
+            ->active()
             ->whereNotNull('end_date')
             ->whereBetween('end_date', [$today, $target90])
             ->orderBy('end_date', 'asc')
@@ -66,14 +69,15 @@ class SendWeeklyDigestCommand extends Command
         }
 
         if ($stalledList->count() > 0) {
-            $digestMessage .= "⚠️ Perhatian: Terdapat {$stalledList->count()} usulan MoU yang tertahan > 14 hari:\n";
+            $digestMessage .= "⚠️ Perhatian: Terdapat {$stalledList->count()} usulan MoU yang tertahan > {$stalledDays} hari:\n";
             foreach ($stalledList->take(3) as $s) {
                 $digestMessage .= "- {$s->title} (Tertahan {$s->daysInCurrentStage()} hari di {$s->stage_name})\n";
             }
             $digestMessage .= "\n";
         }
 
-        $digestMessage .= "Silakan login ke https://sitala.rsudsidawangi.id untuk tindakan selengkapnya.";
+        $appUrl = rtrim((string) config('app.url', 'https://sitala.rsudsidawangi.id'), '/');
+        $digestMessage .= "Silakan login ke {$appUrl} untuk tindakan selengkapnya.";
 
         // Kirimkan ke Pimpinan & Humas
         $recipients = User::active()->whereIn('role', ['pimpinan', 'direktur', 'humas'])->get();

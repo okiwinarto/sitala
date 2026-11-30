@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Agreement;
 use App\Models\AgreementEvaluation;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class AgreementEvaluationController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Simpan evaluasi kepuasan & performa kerja sama berkala.
      */
     public function store(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('manageEvaluation', $agreement);
         $validated = $request->validate([
             'evaluation_date' => ['required', 'date'],
             'period' => ['required', 'string', 'max:100'],
@@ -73,6 +77,8 @@ class AgreementEvaluationController extends Controller
      */
     public function destroy(Agreement $agreement, AgreementEvaluation $evaluation): RedirectResponse
     {
+        $this->authorize('deleteEvaluation', $agreement);
+
         if ($evaluation->agreement_id !== $agreement->id) {
             abort(404);
         }

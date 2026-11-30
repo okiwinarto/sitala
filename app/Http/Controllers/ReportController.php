@@ -24,20 +24,17 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
-        $filters = [
-            'department_id' => $request->query('department_id'),
-            'status' => $request->query('status', 'all'),
-            'category' => $request->query('category', 'all'),
-            'partner_id' => $request->query('partner_id'),
-            'start_date' => $request->query('start_date'),
-            'end_date' => $request->query('end_date'),
-            'starkes_type' => $request->query('starkes_type', 'all'),
-            'search' => $request->query('search'),
-        ];
+        $user = auth()->user();
+        $filters = $this->buildScopedFilters($request);
 
         $reportData = $this->reportService->getReportData($filters);
 
-        $departments = Department::active()->orderBy('name')->get();
+        $departmentsQuery = Department::active()->orderBy('name');
+        if (in_array($user->role, ['unit', 'pic'], true)) {
+            $departmentsQuery->where('id', $user->department_id);
+        }
+        $departments = $departmentsQuery->get();
+
         $partners = Partner::active()->orderBy('name')->get();
         $categories = [
             'Pendidikan & Penelitian',
@@ -59,16 +56,7 @@ class ReportController extends Controller
      */
     public function exportExcel(Request $request): StreamedResponse
     {
-        $filters = [
-            'department_id' => $request->query('department_id'),
-            'status' => $request->query('status', 'all'),
-            'category' => $request->query('category', 'all'),
-            'partner_id' => $request->query('partner_id'),
-            'start_date' => $request->query('start_date'),
-            'end_date' => $request->query('end_date'),
-            'starkes_type' => $request->query('starkes_type', 'all'),
-            'search' => $request->query('search'),
-        ];
+        $filters = $this->buildScopedFilters($request);
 
         return $this->reportService->exportExcel($filters);
     }
@@ -78,8 +66,31 @@ class ReportController extends Controller
      */
     public function exportPdf(Request $request): Response
     {
-        $filters = [
-            'department_id' => $request->query('department_id'),
+        $filters = $this->buildScopedFilters($request);
+
+        return $this->reportService->exportPdf($filters);
+    }
+
+    /**
+     * Bangun filter laporan dengan pembatasan departemen untuk role unit/pic.
+     */
+    protected function buildScopedFilters(Request $request): array
+    {
+        $request->validate([
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date'],
+        ]);
+
+        $user = auth()->user();
+        $departmentId = $request->query('department_id');
+
+        if (in_array($user->role, ['unit', 'pic'], true)) {
+            abort_if($user->department_id === null, 403, 'Akun unit kerja Anda belum terhubung dengan departemen.');
+            $departmentId = $user->department_id;
+        }
+
+        return [
+            'department_id' => $departmentId,
             'status' => $request->query('status', 'all'),
             'category' => $request->query('category', 'all'),
             'partner_id' => $request->query('partner_id'),
@@ -88,7 +99,5 @@ class ReportController extends Controller
             'starkes_type' => $request->query('starkes_type', 'all'),
             'search' => $request->query('search'),
         ];
-
-        return $this->reportService->exportPdf($filters);
     }
 }

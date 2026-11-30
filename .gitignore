@@ -1,10 +1,14 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
 .phpactor.json
 .phpunit.result.cache
+/.claude/
 /.codex
 /.cursor/
 /.idea
@@ -13,8 +17,8 @@
 /.vscode
 /.zed
 /auth.json
+/boost.json
 /node_modules
-/public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
@@ -22,6 +26,8 @@
 /storage/pail
 /storage/app/private/agreements/*
 !/storage/app/private/agreements/.gitkeep
+/storage/app/private/pks/*
+!/storage/app/private/pks/.gitkeep
 /vendor
 _ide_helper.php
 Homestead.json
@@ -36,4 +42,15 @@ database/database.sqlite-journal
 
 # Tunnel & dev tools
 .cloudflared/
+/chrome_temp
+/manual_screenshots
 *.tmp
+
+# Local utility scripts and generated documents
+/capture_all_screenshots.ps1
+/generate-*.php
+/jalankan-sitala.bat
+/stop-sitala.bat
+/SI_TALA_*.docx
+/SI_TALA_*.md
+/SI_TALA_*.pdf

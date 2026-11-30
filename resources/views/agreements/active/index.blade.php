@@ -30,8 +30,8 @@
         </div>
     </div>
 
-    <!-- 4 Key Stat Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- 5 Key Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- Total Aktif -->
         <a href="{{ route('agreements.active', ['tab' => 'all']) }}" 
            class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:border-emerald-300 transition-all block group">
@@ -80,12 +80,28 @@
             <p class="text-[11px] text-slate-400 mt-1">Melewati tanggal akhir</p>
         </a>
 
+        <!-- Dalam Perpanjangan -->
+        <a href="{{ route('agreements.active', ['tab' => 'renewing']) }}" 
+           class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:border-amber-300 transition-all block group">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Perpanjangan</span>
+                <div class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                </div>
+            </div>
+            <div class="mt-3">
+                <span class="text-2xl sm:text-3xl font-black text-amber-700">{{ $totalRenewing }}</span>
+                <span class="text-xs text-slate-400 font-semibold ml-1">dokumen</span>
+            </div>
+            <p class="text-[11px] text-amber-700 font-medium mt-1">Sedang proses perpanjangan</p>
+        </a>
+
         <!-- Auto-Renewal -->
         <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Klausul Auto-Renewal</span>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Auto-Renewal</span>
                 <div class="w-9 h-9 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 </div>
             </div>
             <div class="mt-3">
@@ -121,6 +137,14 @@
                 <span>Kedaluwarsa</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'expired' ? 'bg-rose-700 text-rose-100' : 'bg-rose-100 text-rose-800' }}">
                     {{ $totalExpired }}
+                </span>
+            </a>
+
+            <a href="{{ route('agreements.active', array_merge(request()->query(), ['tab' => 'renewing'])) }}"
+               class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $tab === 'renewing' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+                <span>Dalam Perpanjangan</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] {{ $tab === 'renewing' ? 'bg-amber-700 text-amber-100' : 'bg-amber-100 text-amber-800' }}">
+                    {{ $totalRenewing }}
                 </span>
             </a>
 
@@ -198,6 +222,7 @@
                         <th class="py-3 px-4">Unit Kerja</th>
                         <th class="py-3 px-4">Masa Berlaku & Progres</th>
                         <th class="py-3 px-4">Status & Sisa Waktu</th>
+                        <th class="py-3 px-4">Berkas Final Sah</th>
                         <th class="py-3 px-4">Klausul Auto-Renewal</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -280,6 +305,31 @@
                                 </span>
                             </td>
 
+                            <!-- Berkas Final Sah -->
+                            <td class="py-3.5 px-4">
+                                @if($agr->latest_signed_document)
+                                    @php $sDoc = $agr->latest_signed_document; @endphp
+                                    <div class="space-y-1">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 w-max">
+                                            <svg class="w-3 h-3 text-emerald-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                            <span>v{{ $sDoc->version }} Sah</span>
+                                        </span>
+                                        <div class="flex items-center gap-1.5 text-[11px]">
+                                            <a href="{{ route('agreements.documents.download', [$agr, $sDoc]) }}" 
+                                               class="text-teal-700 hover:text-teal-900 font-bold flex items-center gap-0.5" title="Unduh Berkas Resmi PDF">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                                <span>Unduh</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1 w-max" title="Scan berkas bertanda tangan belum diunggah">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        <span>Belum Ada</span>
+                                    </span>
+                                @endif
+                            </td>
+
                             <!-- Auto-Renewal -->
                             <td class="py-3.5 px-4">
                                 @if($agr->is_auto_renewal)
@@ -309,23 +359,38 @@
                                         Detail
                                     </a>
 
-                                    @can('create', App\Models\Agreement::class)
-                                        <form method="POST" action="{{ route('agreements.renew', $agr) }}"
-                                              onsubmit="return confirm('Ajukan proses perpanjangan kerja sama untuk MoU \'{{ addslashes($agr->title) }}\'? Berkas baru akan dibuat otomatis dan mulai di Tahap 2.')">
-                                            @csrf
-                                            <button type="submit" 
-                                                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition-colors cursor-pointer"
-                                                    title="Ajukan perpanjangan kerja sama baru">
-                                                Perpanjang
-                                            </button>
-                                        </form>
-                                    @endcan
+                                    @if($agr->hasActiveRenewal())
+                                        @php $activeRen = $agr->activeRenewal(); @endphp
+                                        <a href="{{ route('agreements.show', $activeRen) }}" 
+                                           class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 transition-colors flex items-center gap-1.5"
+                                           title="Sedang dalam proses perpanjangan (No. Ref: {{ $activeRen->reference_no }}, Tahap {{ $activeRen->stage }})">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                            <span>Di Proses</span>
+                                        </a>
+                                    @elseif($agr->status === 'proses')
+                                        <span class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 font-bold text-xs border border-amber-200 flex items-center gap-1.5">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                            <span>Di Proses</span>
+                                        </span>
+                                    @else
+                                        @can('create', App\Models\Agreement::class)
+                                            <form method="POST" action="{{ route('agreements.renew', $agr) }}"
+                                                  onsubmit="return confirm('Ajukan proses perpanjangan kerja sama untuk MoU \'{{ addslashes($agr->title) }}\'? Berkas baru akan dibuat otomatis dan mulai di Tahap 2.')">
+                                                @csrf
+                                                <button type="submit" 
+                                                        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition-colors cursor-pointer"
+                                                        title="Ajukan perpanjangan kerja sama baru">
+                                                    Perpanjang
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400 text-xs">
+                            <td colspan="8" class="py-12 text-center text-slate-400 text-xs">
                                 Tidak ada data MoU aktif yang sesuai dengan kriteria filter.
                             </td>
                         </tr>

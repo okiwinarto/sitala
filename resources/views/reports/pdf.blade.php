@@ -301,7 +301,7 @@
                             @endif
                         </div>
                         @if($agr->is_auto_renewal)
-                            <div style="font-size: 6.5pt; color: #0284c7; margin-top: 2px;">⚡ Auto-Renewal (Notice: {{ $agr->notice_period_days }}h)</div>
+                            <div style="font-size: 6.5pt; color: #0284c7; margin-top: 2px;">[Auto-Renewal] (Notice: {{ $agr->notice_period_days }}h)</div>
                         @endif
                     </td>
                     <td>

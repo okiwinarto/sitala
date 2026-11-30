@@ -97,10 +97,8 @@ class ExternalPartnerPortalTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Tautan Telah Kedaluwarsa');
-        $response->assertSee('No. Resmi RSD:');
-        $response->assertSee('045/MoU/UGJ/2026');
-        $response->assertSee('No. Resmi Mitra:');
-        $response->assertSee('UGJ/FK/2026/01');
+        $response->assertDontSee('045/MoU/UGJ/2026');
+        $response->assertDontSee('UGJ/FK/2026/01');
     }
 
     public function test_external_partner_can_upload_document_via_magic_link(): void
@@ -131,9 +129,10 @@ class ExternalPartnerPortalTest extends TestCase
             'is_external_upload' => true,
         ]);
 
-        // Check requirement marked as fulfilled
-        $this->assertTrue($requirement->fresh()->is_fulfilled);
-        $this->assertNotNull($requirement->fresh()->fulfilled_at);
+        // Check requirement stays unfulfilled until Humas verifies, with note recorded
+        $this->assertFalse($requirement->fresh()->is_fulfilled);
+        $this->assertNull($requirement->fresh()->fulfilled_at);
+        $this->assertStringContainsString('menunggu verifikasi Humas', (string) $requirement->fresh()->notes);
 
         // Check notification created
         $this->assertDatabaseHas('notification_logs', [

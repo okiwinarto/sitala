@@ -15,11 +15,15 @@ Route::middleware('guest')->group(function () {
 });
 
 // Portal Unggah Mandiri Mitra Eksternal (Magic Link - Akses Publik Tanpa Login)
-Route::get('/portal-mitra/{token}', [\App\Http\Controllers\ExternalPartnerPortalController::class, 'show'])->name('portal.mitra.show');
-Route::post('/portal-mitra/{token}/upload', [\App\Http\Controllers\ExternalPartnerPortalController::class, 'upload'])->name('portal.mitra.upload');
+Route::get('/portal-mitra/{token}', [\App\Http\Controllers\ExternalPartnerPortalController::class, 'show'])
+    ->middleware('throttle:20,1')
+    ->name('portal.mitra.show');
+Route::post('/portal-mitra/{token}/upload', [\App\Http\Controllers\ExternalPartnerPortalController::class, 'upload'])
+    ->middleware('throttle:5,1')
+    ->name('portal.mitra.upload');
 
 // Authenticated Routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/', function () {
@@ -34,11 +38,24 @@ Route::middleware('auth')->group(function () {
         Route::put('/', [ProfileController::class, 'updateProfile'])->name('update');
         Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password');
         Route::put('/channels', [ProfileController::class, 'updateChannels'])->name('channels');
-        Route::post('/test-channel', [ProfileController::class, 'testChannel'])->name('test-channel');
+        Route::post('/test-channel', [ProfileController::class, 'testChannel'])
+            ->middleware('throttle:5,1')
+            ->name('test-channel');
     });
 
-    // Partners Management
-    Route::resource('partners', PartnerController::class);
+    // Partners Management (create must precede {partner})
+    Route::get('/partners', [PartnerController::class, 'index'])->name('partners.index');
+    Route::middleware('role:admin,humas,legal')->group(function () {
+        Route::get('/partners/create', [PartnerController::class, 'create'])->name('partners.create');
+        Route::post('/partners', [PartnerController::class, 'store'])->name('partners.store');
+        Route::get('/partners/{partner}/edit', [PartnerController::class, 'edit'])->name('partners.edit');
+        Route::put('/partners/{partner}', [PartnerController::class, 'update'])->name('partners.update');
+        Route::patch('/partners/{partner}', [PartnerController::class, 'update']);
+    });
+    Route::delete('/partners/{partner}', [PartnerController::class, 'destroy'])
+        ->middleware('role:admin,humas')
+        ->name('partners.destroy');
+    Route::get('/partners/{partner}', [PartnerController::class, 'show'])->name('partners.show');
 
     // Departments (Unit Kerja) Management
     Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
@@ -75,9 +92,11 @@ Route::middleware('auth')->group(function () {
 
         // Active Agreements Monitoring & Bulk Import (Tahap 6) - Must be before /{agreement}
         Route::get('/active', [\App\Http\Controllers\AgreementActiveController::class, 'index'])->name('active');
-        Route::get('/import/spreadsheet', [\App\Http\Controllers\AgreementActiveController::class, 'importForm'])->name('import.form');
-        Route::get('/import/spreadsheet/template', [\App\Http\Controllers\AgreementActiveController::class, 'downloadTemplate'])->name('import.template');
-        Route::post('/import/spreadsheet', [\App\Http\Controllers\AgreementActiveController::class, 'importProcess'])->name('import.process');
+        Route::middleware('role:admin,humas')->group(function () {
+            Route::get('/import/spreadsheet', [\App\Http\Controllers\AgreementActiveController::class, 'importForm'])->name('import.form');
+            Route::get('/import/spreadsheet/template', [\App\Http\Controllers\AgreementActiveController::class, 'downloadTemplate'])->name('import.template');
+            Route::post('/import/spreadsheet', [\App\Http\Controllers\AgreementActiveController::class, 'importProcess'])->name('import.process');
+        });
 
         Route::get('/{agreement}', [\App\Http\Controllers\AgreementProcessController::class, 'show'])->name('show');
         Route::post('/{agreement}/renew', [\App\Http\Controllers\AgreementActiveController::class, 'renew'])->name('renew');
@@ -98,7 +117,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/{agreement}/evaluations', [\App\Http\Controllers\AgreementEvaluationController::class, 'store'])->name('evaluations.store');
         Route::delete('/{agreement}/evaluations/{evaluation}', [\App\Http\Controllers\AgreementEvaluationController::class, 'destroy'])->name('evaluations.destroy');
 
-        // Documents Management (Tahap 5)
+        // Documents Management (Tahap 5 & Final Signed MoU)
+        Route::post('/{agreement}/signed-document', [\App\Http\Controllers\AgreementDocumentController::class, 'uploadSignedDocument'])->name('signed-document.upload');
         Route::post('/{agreement}/documents', [\App\Http\Controllers\AgreementDocumentController::class, 'store'])->name('documents.store');
         Route::post('/{agreement}/documents/upload', [\App\Http\Controllers\AgreementDocumentController::class, 'store'])->name('documents.upload');
         Route::get('/{agreement}/documents/{document}/preview', [\App\Http\Controllers\AgreementDocumentController::class, 'preview'])->name('documents.preview');
@@ -132,14 +152,16 @@ Route::middleware('auth')->group(function () {
     });
 
     // System Logs & Settings (Admin TI)
-    Route::prefix('logs')->name('logs.')->group(function () {
-        Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity');
-        Route::get('/notifications', [\App\Http\Controllers\NotificationLogController::class, 'index'])->name('notifications');
-        Route::post('/notifications/{notification}/resend', [\App\Http\Controllers\NotificationLogController::class, 'resend'])->name('notifications.resend');
-    });
+    Route::middleware('role:admin')->group(function () {
+        Route::prefix('logs')->name('logs.')->group(function () {
+            Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity');
+            Route::get('/notifications', [\App\Http\Controllers\NotificationLogController::class, 'index'])->name('notifications');
+            Route::post('/notifications/{notification}/resend', [\App\Http\Controllers\NotificationLogController::class, 'resend'])->name('notifications.resend');
+        });
 
-    Route::prefix('settings')->name('settings.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\SettingController::class, 'index'])->name('index');
-        Route::put('/', [\App\Http\Controllers\SettingController::class, 'update'])->name('update');
+        Route::prefix('settings')->name('settings.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\SettingController::class, 'index'])->name('index');
+            Route::put('/', [\App\Http\Controllers\SettingController::class, 'update'])->name('update');
+        });
     });
 });

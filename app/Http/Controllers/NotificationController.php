@@ -34,9 +34,9 @@ class NotificationController extends Controller
      */
     public function markAsRead(NotificationLog $notification): RedirectResponse
     {
-        if ((int) $notification->user_id === (int) auth()->id()) {
-            $notification->update(['read_at' => now()]);
-        }
+        abort_unless((int) $notification->user_id === (int) auth()->id(), 403);
+
+        $notification->update(['read_at' => now()]);
 
         if ($notification->agreement_id) {
             return redirect()->route('agreements.show', $notification->agreement_id);

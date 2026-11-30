@@ -7,7 +7,9 @@ use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -129,6 +131,10 @@ class UserController extends Controller
 
         $user->update($validated);
 
+        if (! $user->is_active) {
+            $this->terminateUserSessions($user);
+        }
+
         ActivityLog::log('user.updated', $user);
 
         return redirect()->route('users.index')->with('success', "Data akun pengguna {$user->name} berhasil diperbarui.");
@@ -145,9 +151,25 @@ class UserController extends Controller
 
         $user->update(['is_active' => !$user->is_active]);
 
+        if (! $user->is_active) {
+            $this->terminateUserSessions($user);
+        }
+
         $statusText = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
         ActivityLog::log('user.status_toggled', $user, ['is_active' => $user->is_active]);
 
         return back()->with('success', "Akun {$user->name} berhasil {$statusText}.");
+    }
+
+    /**
+     * Hapus sesi aktif dan remember token ketika pengguna dinonaktifkan.
+     */
+    protected function terminateUserSessions(User $user): void
+    {
+        $user->forceFill(['remember_token' => null])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
     }
 }

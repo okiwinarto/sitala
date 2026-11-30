@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Department;
+use App\Models\Pks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -60,6 +61,8 @@ class DepartmentController extends Controller
             'is_active' => ['boolean'],
         ]);
 
+        $validated['is_active'] = $request->boolean('is_active');
+
         $department->update($validated);
 
         ActivityLog::log('department.updated', $department);
@@ -72,8 +75,12 @@ class DepartmentController extends Controller
      */
     public function destroy(Department $department): RedirectResponse
     {
-        if ($department->agreements()->count() > 0) {
-            return back()->with('error', "Gagal: Unit kerja {$department->name} tidak dapat dihapus karena memiliki riwayat MoU terkait.");
+        if (
+            $department->agreements()->withTrashed()->count() > 0
+            || $department->users()->count() > 0
+            || Pks::where('department_id', $department->id)->count() > 0
+        ) {
+            return back()->with('error', "Gagal: Unit kerja {$department->name} tidak dapat dihapus karena masih memiliki riwayat MoU, PKS, atau pengguna terkait.");
         }
 
         $department->delete();

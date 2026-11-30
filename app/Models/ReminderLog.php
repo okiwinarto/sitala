@@ -22,9 +22,22 @@ class ReminderLog extends Model
 
     protected $casts = [
         'threshold_days' => 'integer',
-        'cycle_date' => 'date',
         'sent_at' => 'datetime',
     ];
+
+    /**
+     * Normalize cycle_date to a consistent Y-m-d string for SQLite/MySQL uniqueness checks.
+     */
+    public function setCycleDateAttribute($value): void
+    {
+        if ($value instanceof \DateTimeInterface) {
+            $this->attributes['cycle_date'] = $value->format('Y-m-d');
+        } elseif (is_string($value) && $value !== '') {
+            $this->attributes['cycle_date'] = substr($value, 0, 10);
+        } else {
+            $this->attributes['cycle_date'] = $value;
+        }
+    }
 
     public function agreement(): BelongsTo
     {

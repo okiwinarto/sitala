@@ -316,4 +316,49 @@ class AgreementLifecycleTest extends TestCase
         $reopenResponse->assertSessionHas('success');
         $this->assertEquals('proses', $agreement->fresh()->status);
     }
+
+    /**
+     * Test reference number generation handles gaps and avoids duplicate key collisions.
+     */
+    public function test_reference_number_generation_handles_gaps_and_avoids_duplicate(): void
+    {
+        $year = date('Y');
+        $partner = Partner::first();
+        $dept = Department::first();
+        $humas = User::where('role', 'humas')->first();
+
+        // Create an agreement with high sequence e.g. 0037
+        Agreement::create([
+            'reference_no' => "TALA/{$year}/0037",
+            'title' => 'Test High Sequence',
+            'partner_id' => $partner->id,
+            'department_id' => $dept->id,
+            'category' => 'Pendidikan',
+            'stage' => '1',
+            'status' => 'proses',
+            'created_by_id' => $humas->id,
+            'stage_entered_at' => now(),
+        ]);
+
+        // Even though count of agreements in this test might be small (e.g. 1 or 2),
+        // next generated reference number must be 0038, not 0002 or 0037
+        $ref = AgreementStageService::generateReferenceNo();
+        $this->assertEquals("TALA/{$year}/0038", $ref);
+
+        // Also test creating agreement via service
+        $newAgreement = AgreementStageService::createAgreement([
+            'title' => 'Usulan Baru Pasca Gap',
+            'partner_id' => $partner->id,
+            'department_id' => $dept->id,
+            'category' => 'Lainnya',
+            'scope' => 'Ruang lingkup pengujian.',
+            'planned_duration_months' => 12,
+        ], $humas);
+
+        $this->assertEquals("TALA/{$year}/0038", $newAgreement->reference_no);
+
+        // Next one should be 0039
+        $nextRef = AgreementStageService::generateReferenceNo();
+        $this->assertEquals("TALA/{$year}/0039", $nextRef);
+    }
 }

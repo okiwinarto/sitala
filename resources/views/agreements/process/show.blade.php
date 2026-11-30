@@ -14,6 +14,23 @@
                 Mitra: {{ $agreement->partner_official_no }}
             </span>
         @endif
+        @if($agreement->renewal_of_id)
+            <a href="{{ route('agreements.show', $agreement->renewal_of_id) }}" 
+               class="text-xs font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition-colors flex items-center gap-1" 
+               title="Lihat MoU lama yang diperpanjang">
+                <svg class="w-3 h-3 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <span>Perpanjangan dari: {{ $agreement->renewalOf?->reference_no ?? 'MoU Lama' }}</span>
+            </a>
+        @endif
+        @if($agreement->hasActiveRenewal())
+            @php $activeRen = $agreement->activeRenewal(); @endphp
+            <a href="{{ route('agreements.show', $activeRen) }}" 
+               class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors flex items-center gap-1" 
+               title="Lihat berkas usulan perpanjangan yang sedang berproses">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span>Perpanjangan Berproses: {{ $activeRen->reference_no }}</span>
+            </a>
+        @endif
     </div>
 @endsection
 @section('page-subtitle', $agreement->title)
@@ -25,6 +42,7 @@
     cancelModalOpen: false,
     completeModalOpen: false,
     uploadModalOpen: false,
+    signedUploadModalOpen: false,
     pksModalOpen: false,
     evalModalOpen: false,
     pdfViewerOpen: false,
@@ -153,6 +171,145 @@
 
             <!-- Tab 1: Ringkasan -->
             <div x-show="activeTab === 'summary'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+                @php
+                    $finalDoc = $agreement->latest_signed_document;
+                @endphp
+
+                <!-- HERO KARTU VITAL: BERKAS RESMI MOU FINAL BERTANDA TANGAN (SAH BERKEKUATAN HUKUM) -->
+                @if($finalDoc)
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 p-6 sm:p-7 text-white shadow-xl shadow-teal-950/20 border-2 border-emerald-500/40">
+                        <div class="absolute -right-8 -bottom-8 w-60 h-60 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="absolute -left-8 -top-8 w-48 h-48 bg-teal-400/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                        <div class="relative z-10 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="flex items-start sm:items-center gap-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shadow-inner shrink-0">
+                                        <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                                                Naskah Sah Berkekuatan Hukum
+                                            </span>
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-white/10 text-white border border-white/10">
+                                                Versi {{ $finalDoc->version }}
+                                            </span>
+                                        </div>
+                                        <h4 class="text-base sm:text-lg font-black tracking-tight text-white mt-1">
+                                            Naskah Asli MoU Final Bertanda Tangan Kedua Belah Pihak
+                                        </h4>
+                                    </div>
+                                </div>
+
+                                @can('uploadDocument', [$agreement, 'signed_mou'])
+                                    <button type="button" @click="signedUploadModalOpen = true" 
+                                            class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-teal-100 hover:text-white text-xs font-bold border border-white/15 transition-all flex items-center gap-1.5 cursor-pointer backdrop-blur-xs shrink-0">
+                                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                        </svg>
+                                        <span>Unggah Pembaruan / Versi Baru</span>
+                                    </button>
+                                @endcan
+                            </div>
+
+                            <!-- Metadata info box -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs text-xs">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-teal-200/70 block">Nama Berkas Fisik</span>
+                                    <p class="font-bold text-white mt-0.5 truncate" title="{{ $finalDoc->file_name }}">{{ $finalDoc->file_name }}</p>
+                                    <span class="text-[10px] text-teal-300/80">{{ $finalDoc->formattedFileSize() }} · Format PDF</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-teal-200/70 block">Waktu Pengunggahan</span>
+                                    <p class="font-semibold text-white mt-0.5">{{ $finalDoc->created_at->translatedFormat('d M Y, H:i') }} WIB</p>
+                                    <span class="text-[10px] text-teal-300/80">{{ $finalDoc->created_at->diffForHumans() }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-teal-200/70 block">Petugas Pengunggah</span>
+                                    <p class="font-semibold text-white mt-0.5 truncate">{{ $finalDoc->uploader ? $finalDoc->uploader->name : 'Sistem Arsip' }}</p>
+                                    <span class="text-[10px] text-teal-300/80">{{ $finalDoc->uploader ? ucfirst($finalDoc->uploader->role) : 'Otomatis' }}</span>
+                                </div>
+                            </div>
+
+                            @if($finalDoc->uploader_note)
+                                <div class="text-xs text-teal-100/90 bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/20 italic">
+                                    "{{ $finalDoc->uploader_note }}"
+                                </div>
+                            @endif
+
+                            <!-- Direct Action CTA Buttons -->
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button type="button" 
+                                        @click="openPdfViewer('{{ addslashes($finalDoc->title) }}', '{{ $finalDoc->version }}', '{{ addslashes($finalDoc->category_name) }}', '{{ $finalDoc->formattedFileSize() }}', '{{ route('agreements.documents.preview', [$agreement, $finalDoc]) }}', '{{ route('agreements.documents.download', [$agreement, $finalDoc]) }}')"
+                                        class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg shadow-emerald-950/30 flex items-center gap-2 transition-all hover:scale-[1.02] cursor-pointer">
+                                    <svg class="w-4 h-4 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    <span>Buka Pratinjau Naskah PDF</span>
+                                </button>
+
+                                <a href="{{ route('agreements.documents.download', [$agreement, $finalDoc]) }}" 
+                                   class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 flex items-center gap-2 transition-colors">
+                                    <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    <span>Unduh Berkas Asli</span>
+                                </a>
+
+                                @if($agreement->signedDocuments->count() > 1)
+                                    <span class="text-xs text-teal-200/80 font-medium ml-auto">
+                                        Tersedia {{ $agreement->signedDocuments->count() }} versi riwayat naskah
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="rounded-3xl bg-amber-50/90 border-2 border-amber-300 p-5 sm:p-6 text-amber-950 space-y-3 shadow-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-200 text-amber-800">
+                                            Peringatan Legalitas Vital
+                                        </span>
+                                        @if($agreement->stage === '6' || $agreement->status === 'aktif')
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                                Berkas Scan Fisik Wajib Ada
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <h4 class="text-base font-extrabold text-amber-900 mt-1">
+                                        Berkas Naskah MoU Final Bertanda Tangan Belum Diunggah
+                                    </h4>
+                                    <p class="text-xs text-amber-800/90 mt-1 leading-relaxed max-w-2xl">
+                                        Naskah pindaian (scan PDF) yang telah dibubuhi tanda tangan basah / elektronik tersertifikasi dari pimpinan kedua belah pihak beserta stempel resmi belum tersimpan dalam sistem. Unggah naskah final untuk menjamin kepastian hukum dan kelengkapan akreditasi STARKES.
+                                    </p>
+                                </div>
+                            </div>
+
+                            @can('uploadDocument', [$agreement, 'signed_mou'])
+                                <button type="button" @click="signedUploadModalOpen = true" 
+                                        class="self-start sm:self-center px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md shadow-amber-700/20 flex items-center gap-2 transition-all shrink-0 cursor-pointer">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                    </svg>
+                                    <span>Unggah Berkas MoU Final Sekarang</span>
+                                </button>
+                            @endcan
+                        </div>
+                    </div>
+                @endif
+
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Judul Usulan Kerja Sama</span>
                     <h3 class="text-xl font-extrabold text-slate-900 mt-1 leading-snug">{{ $agreement->title }}</h3>
@@ -238,23 +395,30 @@
                 </div>
 
                 <!-- Magic Link Box untuk Unggah Mandiri Mitra Eksternal (Fase 2) -->
+                @can('manageMagicLink', $agreement)
                 @php
-                    $magicToken = $agreement->getOrCreateGuestUploadToken();
-                    $magicUrl = route('portal.mitra.show', $magicToken);
-                    $partnerPhone = preg_replace('/[^0-9]/', '', $agreement->partner->phone ?? '');
+                    $hasValidMagicLink = $agreement->guest_upload_token && $agreement->isGuestUploadTokenValid();
+                    $magicUrl = $hasValidMagicLink ? route('portal.mitra.show', $agreement->guest_upload_token) : null;
+                    $partnerPhone = preg_replace('/[^0-9]/', '', $agreement->partner?->pic_phone ?? '');
                     if (str_starts_with($partnerPhone, '0')) {
                         $partnerPhone = '62' . substr($partnerPhone, 1);
                     }
-                    $waMsg = "Yth. Perwakilan " . ($agreement->partner->name ?? 'Mitra') . ",\n\nBerikut kami sampaikan tautan portal resmi pengunggahan berkas persyaratan kerja sama (MoU) dengan RSD Sidawangi:\n" . $magicUrl . "\n\nMohon dapat melengkapi berkas persyaratan yang diminta. Terima kasih.\n- Bagian Humas / Kerja Sama RSD Sidawangi";
+                    $waMsg = $magicUrl
+                        ? "Yth. Perwakilan " . ($agreement->partner?->name ?? 'Mitra') . ",\n\nBerikut kami sampaikan tautan portal resmi pengunggahan berkas persyaratan kerja sama (MoU) dengan RSD Sidawangi:\n" . $magicUrl . "\n\nMohon dapat melengkapi berkas persyaratan yang diminta. Terima kasih.\n- Bagian Humas / Kerja Sama RSD Sidawangi"
+                        : '';
                 @endphp
                 <div class="p-5 rounded-2xl bg-gradient-to-r from-teal-50/80 to-emerald-50/80 border border-teal-200/80 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-teal-600 animate-pulse"></span>
+                            <span class="w-2.5 h-2.5 rounded-full {{ $hasValidMagicLink ? 'bg-teal-600 animate-pulse' : 'bg-slate-400' }}"></span>
                             <h5 class="text-xs font-bold uppercase tracking-wider text-teal-900">Tautan Mandiri Mitra (Magic Link Upload)</h5>
                         </div>
                         <span class="text-[11px] font-medium text-teal-800">
-                            Berlaku s/d: <strong>{{ $agreement->guest_upload_token_expires_at ? $agreement->guest_upload_token_expires_at->format('d M Y, H:i') . ' WIB' : 'Aktif' }}</strong>
+                            @if($hasValidMagicLink)
+                                Berlaku s/d: <strong>{{ $agreement->guest_upload_token_expires_at ? $agreement->guest_upload_token_expires_at->format('d M Y, H:i') . ' WIB' : 'Aktif' }}</strong>
+                            @else
+                                Belum ada tautan aktif
+                            @endif
                         </span>
                     </div>
 
@@ -262,20 +426,22 @@
                         Bagikan tautan ini kepada perwakilan <strong>{{ $agreement->partner ? $agreement->partner->name : 'Mitra' }}</strong> agar dapat mengunggah berkas persyaratan langsung tanpa perlu akun internal RSD.
                     </p>
 
+                    @if($hasValidMagicLink && $magicUrl)
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
                         <div class="flex-1 bg-white border border-teal-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 select-all overflow-x-auto whitespace-nowrap shadow-xs">
                             {{ $magicUrl }}
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" 
-                                    onclick="navigator.clipboard.writeText('{{ $magicUrl }}'); alert('Tautan portal mitra berhasil disalin ke clipboard!');"
+                            <button type="button"
+                                    data-magic-url="{{ $magicUrl }}"
+                                    onclick="navigator.clipboard.writeText(this.dataset.magicUrl); alert('Tautan portal mitra berhasil disalin ke clipboard!');"
                                     class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1 transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
                                 <span>Salin Tautan</span>
                             </button>
 
                             @if($partnerPhone)
-                                <a href="https://wa.me/{{ $partnerPhone }}?text={{ urlencode($waMsg) }}" target="_blank"
+                                <a href="https://wa.me/{{ $partnerPhone }}?text={{ urlencode($waMsg) }}" target="_blank" rel="noopener noreferrer"
                                    class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1 transition-colors"
                                    title="Kirim tautan langsung via WhatsApp mitra">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
@@ -291,7 +457,18 @@
                             </form>
                         </div>
                     </div>
+                    @else
+                    <div class="pt-1">
+                        <form method="POST" action="{{ route('agreements.magic-link.regenerate', $agreement) }}">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs transition-colors">
+                                Buat Tautan Unggah Mitra (14 Hari)
+                            </button>
+                        </form>
+                    </div>
+                    @endif
                 </div>
+                @endcan
 
                 <div class="divide-y divide-slate-100">
                     @forelse($agreement->requirements as $req)
@@ -337,19 +514,27 @@
                         <p class="text-xs text-slate-500">Berkas disimpan secara aman di direktori privat terenkripsi RSD Sidawangi</p>
                     </div>
 
-                    <button @click="uploadModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        <span>Unggah Dokumen Baru</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        @can('uploadDocument', [$agreement, 'signed_mou'])
+                            <button @click="signedUploadModalOpen = true" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                <span>Unggah Naskah Final Sah</span>
+                            </button>
+                        @endcan
+                        <button @click="uploadModalOpen = true" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>Unggah Dokumen Lainnya</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="divide-y divide-slate-100">
                     @forelse($agreement->documents as $doc)
-                        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-slate-50/50 p-2 rounded-2xl transition-colors">
+                        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group p-3 rounded-2xl transition-all {{ $doc->category === 'signed_mou' ? 'bg-emerald-50/50 border border-emerald-200/90 shadow-xs' : 'hover:bg-slate-50/50' }}">
                             <div class="flex items-start sm:items-center gap-3">
                                 @if($doc->isPdf())
-                                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center font-extrabold text-[11px] shrink-0">
-                                        PDF
+                                    <div class="w-10 h-10 rounded-xl {{ $doc->category === 'signed_mou' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 font-black' : 'bg-rose-50 text-rose-700 border border-rose-100 font-extrabold' }} flex items-center justify-center text-[11px] shrink-0">
+                                        {{ $doc->category === 'signed_mou' ? 'SAH' : 'PDF' }}
                                     </div>
                                 @elseif($doc->isWord())
                                     <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center font-extrabold text-[11px] shrink-0">
@@ -367,6 +552,12 @@
                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                             v{{ $doc->version }}
                                         </span>
+                                        @if($doc->category === 'signed_mou')
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                                                <svg class="w-3 h-3 text-emerald-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                                <span>Naskah Resmi Final Sah</span>
+                                            </span>
+                                        @endif
                                         @php
                                             $catColors = [
                                                 'persyaratan' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -710,27 +901,47 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 <span>Input Penyelesaian Tanda Tangan</span>
                             </button>
-                        @elseif($agreement->stage === '6' || in_array($agreement->status, ['aktif', 'kedaluwarsa']))
-                            <!-- Stage 6: Selesai / Aktif -> Perpanjangan -->
-                            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-xs space-y-1">
-                                <p class="font-bold text-emerald-950 flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                    <span>MoU Resmi Aktif & Berjalan</span>
-                                </p>
-                                <p class="text-[11px] text-emerald-700">Dokumen telah sah berkekuatan hukum. Sistem otomatis memantau masa berlaku dan notifikasi.</p>
-                            </div>
+                        @elseif($agreement->stage === '6' || in_array($agreement->status, ['aktif', 'kedaluwarsa', 'proses']))
+                            @if($agreement->hasActiveRenewal())
+                                @php $activeRen = $agreement->activeRenewal(); @endphp
+                                <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-xs space-y-2.5">
+                                    <div class="flex items-center gap-1.5 text-amber-950 font-bold">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                        <span>Sedang Dalam Proses Perpanjangan</span>
+                                    </div>
+                                    <p class="text-[11px] text-amber-800 leading-relaxed">
+                                        MoU ini sedang dalam proses perpanjangan resmi dengan nomor registrasi 
+                                        <a href="{{ route('agreements.show', $activeRen) }}" class="font-bold underline text-amber-950 hover:text-amber-700 font-mono">{{ $activeRen->reference_no }}</a> 
+                                        ({{ $activeRen->stage_name }}). Status MoU ini adalah Sedang Diproses dan tidak dapat diajukan perpanjangan ganda.
+                                    </p>
+                                    <a href="{{ route('agreements.show', $activeRen) }}" 
+                                       class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                        <span>Buka Usulan Perpanjangan (Tahap {{ $activeRen->stage }})</span>
+                                    </a>
+                                </div>
+                            @else
+                                <!-- Stage 6: Selesai / Aktif -> Perpanjangan -->
+                                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-xs space-y-1">
+                                    <p class="font-bold text-emerald-950 flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                        <span>MoU Resmi Aktif & Berjalan</span>
+                                    </p>
+                                    <p class="text-[11px] text-emerald-700">Dokumen telah sah berkekuatan hukum. Sistem otomatis memantau masa berlaku dan notifikasi.</p>
+                                </div>
 
-                            @can('create', App\Models\Agreement::class)
-                                <form method="POST" action="{{ route('agreements.renew', $agreement) }}"
-                                      onsubmit="return confirm('Ajukan proses perpanjangan kerja sama untuk MoU ini? Sistem akan membuat draf kerja sama baru yang tertaut dan langsung memulai di Tahap 2.')">
-                                    @csrf
-                                    <button type="submit" 
-                                            class="w-full py-3 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                        <span>Ajukan Perpanjangan Kerja Sama</span>
-                                    </button>
-                                </form>
-                            @endcan
+                                @can('create', App\Models\Agreement::class)
+                                    <form method="POST" action="{{ route('agreements.renew', $agreement) }}"
+                                          onsubmit="return confirm('Ajukan proses perpanjangan kerja sama untuk MoU ini? Sistem akan membuat draf kerja sama baru yang tertaut dan langsung memulai di Tahap 2.')">
+                                        @csrf
+                                        <button type="submit" 
+                                                class="w-full py-3 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                            <span>Ajukan Perpanjangan Kerja Sama</span>
+                                        </button>
+                                    </form>
+                                @endcan
+                            @endif
                         @endif
 
                         <!-- Rollback Button (Tahap 2..5) -->
@@ -759,11 +970,67 @@
                 @endif
             </div>
 
+            <!-- Dedicated Legal Document Status Card -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Legalitas Naskah Final</h5>
+                    @if($finalDoc)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            <span>Sah (PDF Ada)</span>
+                        </span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            <span>Belum Ada PDF</span>
+                        </span>
+                    @endif
+                </div>
+
+                @if($finalDoc)
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center font-black text-[9px] shrink-0">
+                                PDF
+                            </div>
+                            <span class="font-bold text-slate-800 truncate" title="{{ $finalDoc->file_name }}">{{ $finalDoc->file_name }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span>v{{ $finalDoc->version }} · {{ $finalDoc->formattedFileSize() }}</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" 
+                                        @click="openPdfViewer('{{ addslashes($finalDoc->title) }}', '{{ $finalDoc->version }}', '{{ addslashes($finalDoc->category_name) }}', '{{ $finalDoc->formattedFileSize() }}', '{{ route('agreements.documents.preview', [$agreement, $finalDoc]) }}', '{{ route('agreements.documents.download', [$agreement, $finalDoc]) }}')"
+                                        class="text-teal-700 hover:text-teal-800 font-bold cursor-pointer">
+                                    Pratinjau
+                                </button>
+                                <span>•</span>
+                                <a href="{{ route('agreements.documents.download', [$agreement, $finalDoc]) }}" 
+                                   class="text-slate-600 hover:text-slate-900 font-bold">
+                                    Unduh
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <p class="text-xs text-slate-500">Pindaian naskah asli bertanda tangan belum tersimpan di arsip digital.</p>
+                @endif
+
+                @can('uploadDocument', [$agreement, 'signed_mou'])
+                    <button type="button" @click="signedUploadModalOpen = true" 
+                            class="w-full py-2.5 px-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-teal-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        <span>{{ $finalDoc ? 'Unggah Pembaruan Naskah' : 'Unggah Naskah Final (PDF)' }}</span>
+                    </button>
+                @endcan
+            </div>
+
             <!-- PIC & Hospital Contacts -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-3">
                 <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Penanggung Jawab (PIC)</h5>
-                <p class="text-sm font-bold text-slate-800">{{ $agreement->creator ? $agreement->creator->name : 'Humas RSD' }}</p>
-                <p class="text-xs text-slate-500">Inisiator Berkas Kerja Sama</p>
+                <p class="text-sm font-bold text-slate-800">{{ $agreement->pic?->name ?? ($agreement->creator?->name ?? 'Humas RSD') }}</p>
+                <p class="text-xs text-slate-500">{{ $agreement->pic ? 'Penanggung Jawab (PIC)' : 'Inisiator Berkas Kerja Sama' }}</p>
             </div>
 
             @if($agreement->official_no || $agreement->partner_official_no)
@@ -881,12 +1148,14 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
+                        @php $selectedDuration = (int) old('planned_duration_months', $agreement->planned_duration_months ?: 24); @endphp
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Durasi Kerja Sama</label>
                         <select name="planned_duration_months" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
-                            <option value="12">12 Bulan (1 Tahun)</option>
-                            <option value="24" selected>24 Bulan (2 Tahun)</option>
-                            <option value="36">36 Bulan (3 Tahun)</option>
-                            <option value="60">60 Bulan (5 Tahun)</option>
+                            <option value="12" @selected($selectedDuration === 12)>12 Bulan (1 Tahun)</option>
+                            <option value="24" @selected($selectedDuration === 24)>24 Bulan (2 Tahun)</option>
+                            <option value="36" @selected($selectedDuration === 36)>36 Bulan (3 Tahun)</option>
+                            <option value="48" @selected($selectedDuration === 48)>48 Bulan (4 Tahun)</option>
+                            <option value="60" @selected($selectedDuration === 60)>60 Bulan (5 Tahun)</option>
                         </select>
                     </div>
                     <div>
@@ -959,6 +1228,104 @@
                     </button>
                     <button type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs">
                         Unggah Berkas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: UNGGAH NASKAH RESMI FINAL BERTANDA TANGAN (SAH BERKEKUATAN HUKUM) -->
+    <div x-show="signedUploadModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.outside="signedUploadModalOpen = false" class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-base text-slate-900">Unggah Naskah MoU Final Sah</h4>
+                        <p class="text-xs text-slate-500">Pindaian asli bertanda tangan & stempel kedua belah pihak</p>
+                    </div>
+                </div>
+                <button type="button" @click="signedUploadModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('agreements.signed-document.upload', $agreement) }}" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+
+                <!-- Berkas File Input -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Berkas Naskah Scan PDF Asli <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="p-4 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 text-center hover:bg-emerald-50 transition-colors">
+                        <input type="file" name="signed_file" accept=".pdf" required
+                               class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                        <p class="text-[11px] text-emerald-800/90 mt-2 font-medium">Hanya format PDF resmi (maksimal 20 MB). Pastikan seluruh halaman dan lembar pengesahan terbaca jelas.</p>
+                    </div>
+                </div>
+
+                <!-- Judul Dokumen -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                        Judul Dokumen / Keterangan Berkas
+                    </label>
+                    <input type="text" name="title" 
+                           placeholder="Contoh: Naskah Resmi MoU Final Bertanda Tangan (Kedua Belah Pihak).pdf"
+                           value="{{ old('title', 'Naskah Resmi MoU Final Bertanda Tangan (Kedua Belah Pihak)') }}"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                </div>
+
+                <!-- Nomor Resmi & Tanggal TTD -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            No. Resmi RSD Sidawangi
+                        </label>
+                        <input type="text" name="official_no" 
+                               placeholder="Contoh: 045/MoU/RSD/2026"
+                               value="{{ old('official_no', $agreement->official_no) }}"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                            No. Resmi MoU Mitra
+                        </label>
+                        <input type="text" name="partner_official_no" 
+                               placeholder="Contoh: 112/DIR/MITRA/2026"
+                               value="{{ old('partner_official_no', $agreement->partner_official_no) }}"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                        Tanggal Penandatanganan
+                    </label>
+                    <input type="date" name="signed_date" 
+                           value="{{ old('signed_date', $agreement->signed_date ? $agreement->signed_date->format('Y-m-d') : date('Y-m-d')) }}"
+                           class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                        Catatan Pengesahan / Lemari Arsip <span class="text-slate-400 font-normal text-[11px]">(Opsional)</span>
+                    </label>
+                    <textarea name="notes" rows="2" placeholder="Contoh: Dokumen asli fisik rangkap 2 tersimpan di lemari arsip Bagian Hukum RSD Sidawangi..."
+                              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-teal-600 focus:outline-hidden"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" @click="signedUploadModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Simpan & Verifikasi Berkas Final</span>
                     </button>
                 </div>
             </form>
@@ -1188,7 +1555,7 @@
 
                 <div class="flex items-center gap-2 shrink-0">
                     <!-- Buka Tab Baru -->
-                    <a :href="pdfUrl" target="_blank"
+                    <a :href="pdfUrl" target="_blank" rel="noopener noreferrer"
                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors border border-slate-700"
                        title="Buka pada jendela peramban penuh">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -1219,7 +1586,7 @@
                     <span>Pratinjau langsung aman (Secure PDF Stream). Tekan <strong>Esc</strong> untuk keluar.</span>
                 </span>
                 <span class="hidden sm:inline text-slate-500">
-                    Kendala tampilan? <a :href="pdfUrl" target="_blank" class="text-teal-400 hover:underline">Buka di Tab Baru</a> atau <a :href="pdfDownloadUrl" class="text-slate-300 hover:underline">Unduh Berkas</a>
+                    Kendala tampilan? <a :href="pdfUrl" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:underline">Buka di Tab Baru</a> atau <a :href="pdfDownloadUrl" class="text-slate-300 hover:underline">Unduh Berkas</a>
                 </span>
             </div>
 
@@ -1241,7 +1608,7 @@
                                     <p class="text-xs text-slate-400 mt-1 max-w-md">Peramban Anda mungkin membatasi penampil PDF tertanam atau ekstensi unduhan sedang aktif.</p>
                                 </div>
                                 <div class="flex items-center gap-3 pt-2">
-                                    <a :href="pdfUrl" target="_blank" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-colors">
+                                    <a :href="pdfUrl" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-colors">
                                         Buka di Tab Baru
                                     </a>
                                     <a :href="pdfDownloadUrl" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition-colors">

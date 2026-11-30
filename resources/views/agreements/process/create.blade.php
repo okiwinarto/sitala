@@ -6,8 +6,8 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto" x-data="{
-    partnerId: '{{ old('partner_id') }}',
-    title: '{{ old('title') }}',
+    partnerId: @js(old('partner_id', '')),
+    title: @js(old('title', '')),
     duplicateWarning: null,
     async checkDuplicate() {
         if (!this.partnerId) {

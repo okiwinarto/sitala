@@ -13,6 +13,7 @@ use Exception;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -152,7 +153,8 @@ class AgreementImportService
         if (in_array($extension, ['xlsx', 'xls'])) {
             $spreadsheet = IOFactory::load($file->getRealPath());
             $sheet = $spreadsheet->getActiveSheet();
-            $data = $sheet->toArray(null, true, true, false);
+            // $calculateFormulas = false untuk mencegah evaluasi formula berbahaya dari berkas unggahan
+            $data = $sheet->toArray(null, false, true, false);
 
             if (count($data) <= 1) {
                 throw new Exception('File Excel kosong atau hanya berisi baris header.');
@@ -167,13 +169,14 @@ class AgreementImportService
                 throw new Exception('Gagal membaca berkas CSV.');
             }
 
-            $firstLine = true;
-            while (($data = fgetcsv($handle, 4096, ',')) !== false) {
-                // Tangani delimiter koma atau titik koma
-                if (count($data) === 1 && str_contains($data[0], ';')) {
-                    $data = explode(';', $data[0]);
-                }
+            $firstRawLine = fgets($handle);
+            $delimiter = ($firstRawLine !== false && substr_count($firstRawLine, ';') > substr_count($firstRawLine, ','))
+                ? ';'
+                : ',';
+            rewind($handle);
 
+            $firstLine = true;
+            while (($data = fgetcsv($handle, 4096, $delimiter)) !== false) {
                 if ($firstLine) {
                     $firstLine = false;
                     continue; // Skip header
@@ -189,6 +192,14 @@ class AgreementImportService
         } else {
             throw new Exception('Format berkas tidak didukung. Harap unggah berkas .xlsx, .xls, atau .csv.');
         }
+
+        $existingOfficialNos = Agreement::withTrashed()
+            ->whereNotNull('official_no')
+            ->pluck('official_no')
+            ->map(fn ($no) => mb_strtolower(trim((string) $no)))
+            ->flip()
+            ->all();
+        $seenOfficialNos = [];
 
         $validRows = [];
         $invalidRows = [];
@@ -240,30 +251,37 @@ class AgreementImportService
             }
             if (empty($officialNo)) {
                 $errors[] = 'Nomor Resmi MoU RSD Sidawangi tidak boleh kosong.';
+            } else {
+                $normalizedOfficialNo = mb_strtolower(trim((string) $officialNo));
+                if (isset($existingOfficialNos[$normalizedOfficialNo])) {
+                    $errors[] = "Nomor Resmi MoU '{$officialNo}' sudah terdaftar di sistem.";
+                } elseif (isset($seenOfficialNos[$normalizedOfficialNo])) {
+                    $errors[] = "Nomor Resmi MoU '{$officialNo}' duplikat di dalam berkas impor.";
+                } else {
+                    $seenOfficialNos[$normalizedOfficialNo] = true;
+                }
             }
 
-            // Validasi Tanggal
+            // Validasi Tanggal (dukung Excel serial number & format Indonesia DD/MM/YYYY)
             $startDate = null;
             $endDate = null;
 
-            try {
-                if ($startDateRaw) {
-                    $startDate = Carbon::parse($startDateRaw);
-                } else {
-                    $errors[] = 'Tanggal Mulai wajib diisi.';
+            if ($startDateRaw !== null && $startDateRaw !== '') {
+                $startDate = self::parseSpreadsheetDate($startDateRaw);
+                if (! $startDate) {
+                    $errors[] = "Format Tanggal Mulai '{$startDateRaw}' tidak valid.";
                 }
-            } catch (Exception $e) {
-                $errors[] = "Format Tanggal Mulai '{$startDateRaw}' tidak valid.";
+            } else {
+                $errors[] = 'Tanggal Mulai wajib diisi.';
             }
 
-            try {
-                if ($endDateRaw) {
-                    $endDate = Carbon::parse($endDateRaw);
-                } else {
-                    $errors[] = 'Tanggal Berakhir wajib diisi.';
+            if ($endDateRaw !== null && $endDateRaw !== '') {
+                $endDate = self::parseSpreadsheetDate($endDateRaw);
+                if (! $endDate) {
+                    $errors[] = "Format Tanggal Berakhir '{$endDateRaw}' tidak valid.";
                 }
-            } catch (Exception $e) {
-                $errors[] = "Format Tanggal Berakhir '{$endDateRaw}' tidak valid.";
+            } else {
+                $errors[] = 'Tanggal Berakhir wajib diisi.';
             }
 
             if ($startDate && $endDate && $endDate->lt($startDate)) {
@@ -341,12 +359,21 @@ class AgreementImportService
                     if ($matchedDept) {
                         $deptId = $matchedDept->id;
                     } else {
+                        $baseCode = substr(preg_replace('/[^A-Z0-9_-]/', '', $deptCodeUpper) ?: 'UNIT', 0, 8);
+                        $candidateCode = substr($deptCodeUpper, 0, 10);
+                        $suffix = 1;
+                        while (isset($departments[$candidateCode]) || Department::withTrashed()->where('code', $candidateCode)->exists()) {
+                            $candidateCode = substr($baseCode, 0, 7) . '-' . $suffix;
+                            $suffix++;
+                        }
+
                         $newDept = Department::create([
                             'name' => 'Unit ' . $row['department_code'],
-                            'code' => substr($deptCodeUpper, 0, 10),
+                            'code' => $candidateCode,
                             'is_active' => true,
                         ]);
                         $departments[$deptCodeUpper] = $newDept;
+                        $departments[$candidateCode] = $newDept;
                         $deptId = $newDept->id;
                     }
                 }
@@ -356,8 +383,21 @@ class AgreementImportService
                 $today = Carbon::today();
                 $status = $endDate->lt($today) ? 'kedaluwarsa' : 'aktif';
 
-                // 4. Generate reference no unik
-                $refNo = AgreementStageService::generateReferenceNo();
+                // 4. Generate reference no unik secara berurutan tanpa scan penuh berulang
+                if (! isset($nextSeqSeed)) {
+                    $firstRef = AgreementStageService::generateReferenceNo();
+                    $refNo = $firstRef;
+                    $year = date('Y');
+                    $nextSeqSeed = preg_match('/(\d+)$/', $firstRef, $m) ? ((int) $m[1]) + 1 : 1;
+                } else {
+                    $year = date('Y');
+                    $format = \App\Models\Setting::get('reference_no_format', 'TALA/{YEAR}/{SEQ}');
+                    do {
+                        $seq = str_pad((string) $nextSeqSeed, 4, '0', STR_PAD_LEFT);
+                        $refNo = str_replace(['{YEAR}', '{SEQ}'], [$year, $seq], $format);
+                        $nextSeqSeed++;
+                    } while (Agreement::withTrashed()->where('reference_no', $refNo)->exists());
+                }
 
                 // 5. Simpan Agreement
                 $agreement = Agreement::create([
@@ -447,6 +487,45 @@ class AgreementImportService
         }
 
         return 'lainnya';
+    }
+
+    /**
+     * Parse tanggal spreadsheet: dukung angka serial Excel maupun format DD/MM/YYYY Indonesia.
+     */
+    public static function parseSpreadsheetDate(mixed $raw): ?Carbon
+    {
+        if (is_numeric($raw)) {
+            $num = (float) $raw;
+            if ($num > 0 && $num < 100000) {
+                try {
+                    return Carbon::instance(ExcelDate::excelToDateTimeObject($num))->startOfDay();
+                } catch (\Throwable) {
+                    return null;
+                }
+            }
+        }
+
+        $str = trim((string) $raw);
+        if ($str === '') {
+            return null;
+        }
+
+        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'Y/m/d', 'd.m.Y'] as $format) {
+            try {
+                $dt = Carbon::createFromFormat('!' . $format, $str);
+                if ($dt !== false && $dt->format($format) === $str) {
+                    return $dt->startOfDay();
+                }
+            } catch (\Throwable) {
+                // Coba format berikutnya
+            }
+        }
+
+        try {
+            return Carbon::parse($str)->startOfDay();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }
 

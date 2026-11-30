@@ -97,9 +97,14 @@
 
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Telegram Bot Token (BotFather)</label>
-                    <input type="password" name="telegram_bot_token" value="{{ old('telegram_bot_token', $settings['telegram_bot_token']) }}"
-                           placeholder="Contoh: 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ"
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Telegram Bot Token (BotFather)</label>
+                        @if(!empty($settings['has_telegram_bot_token']))
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Tersimpan Terenkripsi</span>
+                        @endif
+                    </div>
+                    <input type="password" name="telegram_bot_token" value="" autocomplete="new-password"
+                           placeholder="{{ !empty($settings['has_telegram_bot_token']) ? '•••••••• (biarkan kosong untuk mempertahankan token saat ini)' : 'Contoh: 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ' }}"
                            class="w-full text-xs rounded-xl border border-slate-200 px-3.5 py-2.5 text-slate-800 font-mono focus:outline-hidden focus:ring-2 focus:ring-teal-500">
                 </div>
 
@@ -112,9 +117,14 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">WhatsApp API Token</label>
-                        <input type="password" name="whatsapp_api_token" value="{{ old('whatsapp_api_token', $settings['whatsapp_api_token']) }}"
-                               placeholder="Token otorisasi gateway"
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700">WhatsApp API Token</label>
+                            @if(!empty($settings['has_whatsapp_api_token']))
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Tersimpan Terenkripsi</span>
+                            @endif
+                        </div>
+                        <input type="password" name="whatsapp_api_token" value="" autocomplete="new-password"
+                               placeholder="{{ !empty($settings['has_whatsapp_api_token']) ? '•••••••• (biarkan kosong untuk mempertahankan token)' : 'Token otorisasi gateway' }}"
                                class="w-full text-xs rounded-xl border border-slate-200 px-3.5 py-2.5 text-slate-800 font-mono focus:outline-hidden focus:ring-2 focus:ring-teal-500">
                     </div>
                 </div>

@@ -9,11 +9,11 @@
     modalOpen: false, 
     editMode: false, 
     formAction: '{{ route('templates.store') }}',
-    formData: { id: '', partner_category: '{{ $selectedCategory }}', document_name: '', is_mandatory: true, description: '', order_index: 0 },
+    formData: { id: '', partner_category: @js($selectedCategory), document_name: '', is_mandatory: true, description: '', order_index: 0 },
     openCreate() {
         this.editMode = false;
         this.formAction = '{{ route('templates.store') }}';
-        this.formData = { id: '', partner_category: '{{ $selectedCategory }}', document_name: '', is_mandatory: true, description: '', order_index: {{ $templates->count() + 1 }} };
+        this.formData = { id: '', partner_category: @js($selectedCategory), document_name: '', is_mandatory: true, description: '', order_index: {{ $templates->count() + 1 }} };
         this.modalOpen = true;
     },
     openEdit(item) {
@@ -54,6 +54,14 @@
             <span>Instansi Pemerintah</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] {{ $selectedCategory === 'pemerintah' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">
                 {{ $categoryCounts['pemerintah'] }}
+            </span>
+        </a>
+
+        <a href="{{ route('templates.index', ['category' => 'lainnya']) }}" 
+           class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $selectedCategory === 'lainnya' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+            <span>Lainnya / Umum</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $selectedCategory === 'lainnya' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">
+                {{ $categoryCounts['lainnya'] ?? 0 }}
             </span>
         </a>
     </div>

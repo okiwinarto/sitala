@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+    ],
+
+    'whatsapp' => [
+        'gateway_url' => env('WHATSAPP_API_ENDPOINT', env('WA_GATEWAY_URL', 'https://api.fonnte.com/send')),
+        'api_token' => env('WHATSAPP_API_TOKEN', env('WA_GATEWAY_API_KEY')),
+    ],
+
 ];

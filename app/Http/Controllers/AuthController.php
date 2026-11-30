@@ -38,10 +38,15 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        $throttleKey = Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
+        $normalizedEmail = Str::transliterate(Str::lower($request->input('email')));
+        $throttleKey = $normalizedEmail . '|' . $request->ip();
+        $emailThrottleKey = 'login-email:' . $normalizedEmail;
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($emailThrottleKey, 10)) {
+            $seconds = max(
+                RateLimiter::availableIn($throttleKey),
+                RateLimiter::availableIn($emailThrottleKey)
+            );
             return back()->withErrors([
                 'email' => "Terlalu banyak percobaan login gagal. Silakan coba lagi dalam {$seconds} detik.",
             ])->onlyInput('email');
@@ -51,6 +56,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             RateLimiter::clear($throttleKey);
+            RateLimiter::clear($emailThrottleKey);
 
             $user = Auth::user();
 
@@ -74,6 +80,7 @@ class AuthController extends Controller
         }
 
         RateLimiter::hit($throttleKey, 60);
+        RateLimiter::hit($emailThrottleKey, 60);
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',

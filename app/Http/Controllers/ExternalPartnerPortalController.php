@@ -108,29 +108,19 @@ class ExternalPartnerPortalController extends Controller
             'uploader_note' => $uploaderInfo,
         ]);
 
-        // Centang checklist otomatis jika upload dikaitkan dengan butir persyaratan
+        // Catat unggahan mitra pada catatan persyaratan tanpa langsung meloloskan Gate (wajib verifikasi Humas)
         if ($requirement) {
             $requirement->update([
-                'is_fulfilled' => true,
-                'fulfilled_at' => now(),
-                'notes' => "Diunggah oleh pihak mitra ({$request->input('uploader_name')})",
+                'notes' => "Berkas diunggah oleh mitra ({$request->input('uploader_name')}) — menunggu verifikasi Humas.",
             ]);
         }
 
         // Catat Audit Trail
-        ActivityLog::create([
-            'user_id' => null,
-            'action' => 'document.external_uploaded',
-            'subject_type' => Agreement::class,
-            'subject_id' => $agreement->id,
-            'properties' => [
-                'document_id' => $doc->id,
-                'title' => $doc->title,
-                'uploader_name' => $request->input('uploader_name'),
-                'file_name' => $doc->file_name,
-            ],
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
+        ActivityLog::log('document.external_uploaded', $agreement, [
+            'document_id' => $doc->id,
+            'title' => $doc->title,
+            'uploader_name' => $request->input('uploader_name'),
+            'file_name' => $doc->file_name,
         ]);
 
         // Buat notifikasi internal ke PIC dan Humas RSUD

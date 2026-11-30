@@ -12,32 +12,51 @@ use App\Models\Partner;
 use App\Models\Setting;
 use App\Services\AgreementStageService;
 use Exception;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AgreementProcessController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Tampilkan daftar MoU yang sedang dalam proses (Tahap 1 - 5).
      * Mendukung tampilan tabel dan tampilan Kanban Board.
      */
     public function index(Request $request): View
     {
+        $user = auth()->user();
+        $isUnitScoped = in_array($user->role, ['unit', 'pic'], true);
         $viewMode = $request->input('view', 'kanban'); // bawaan kanban untuk kemudahan pemantauan
         $stalledThreshold = Setting::get('stalled_threshold_days', 14);
 
-        $query = Agreement::with(['partner', 'department', 'pic'])
+        $applyUnitScope = function ($q) use ($isUnitScoped, $user): void {
+            if ($isUnitScoped) {
+                if ($user->department_id !== null) {
+                    $q->where('department_id', $user->department_id);
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            }
+        };
+
+        $query = Agreement::with(['partner', 'department', 'pic', 'renewals'])
             ->whereIn('status', ['proses', 'batal'])
+            ->whereIn('stage', ['1', '2', '3', '4', '5'])
             ->latest('stage_entered_at');
+
+        $applyUnitScope($query);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('reference_no', 'like', "%{$search}%")
-                  ->orWhereHas('partner', fn ($p) => $p->where('name', 'like', "%{$search}%"));
+                    ->orWhere('reference_no', 'like', "%{$search}%")
+                    ->orWhereHas('partner', fn ($p) => $p->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -66,12 +85,23 @@ class AgreementProcessController extends Controller
             $kanbanColumns = null;
         }
 
-        $departments = Department::active()->orderBy('name')->get();
-        $totalInProcess = Agreement::where('status', 'proses')->count();
-        $stalledCount = Agreement::where('status', 'proses')
-            ->where('stage', '!=', '6')
-            ->where('stage_entered_at', '<=', now()->subDays((int) $stalledThreshold))
-            ->count();
+        $departmentsQuery = Department::active()->orderBy('name');
+        if ($isUnitScoped) {
+            $user->department_id !== null
+                ? $departmentsQuery->where('id', $user->department_id)
+                : $departmentsQuery->whereRaw('1 = 0');
+        }
+        $departments = $departmentsQuery->get();
+
+        $totalInProcessQuery = Agreement::where('status', 'proses')->whereIn('stage', ['1', '2', '3', '4', '5']);
+        $applyUnitScope($totalInProcessQuery);
+        $totalInProcess = $totalInProcessQuery->count();
+
+        $stalledQuery = Agreement::where('status', 'proses')
+            ->whereIn('stage', ['1', '2', '3', '4', '5'])
+            ->where('stage_entered_at', '<=', now()->subDays((int) $stalledThreshold));
+        $applyUnitScope($stalledQuery);
+        $stalledCount = $stalledQuery->count();
 
         return view('agreements.process.index', compact(
             'viewMode',
@@ -89,8 +119,17 @@ class AgreementProcessController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('create', Agreement::class);
+
+        $user = auth()->user();
         $partners = Partner::active()->orderBy('name')->get();
-        $departments = Department::active()->orderBy('name')->get();
+        $departmentsQuery = Department::active()->orderBy('name');
+        if (in_array($user->role, ['unit', 'pic'], true)) {
+            $user->department_id !== null
+                ? $departmentsQuery->where('id', $user->department_id)
+                : $departmentsQuery->whereRaw('1 = 0');
+        }
+        $departments = $departmentsQuery->get();
         $nextRefNo = AgreementStageService::generateReferenceNo();
 
         return view('agreements.process.create', compact('partners', 'departments', 'nextRefNo'));
@@ -104,7 +143,7 @@ class AgreementProcessController extends Controller
         $partnerId = (int) $request->input('partner_id');
         $title = $request->input('title');
 
-        if (!$partnerId) {
+        if (! $partnerId) {
             return response()->json(['has_duplicate' => false]);
         }
 
@@ -134,10 +173,17 @@ class AgreementProcessController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Agreement::class);
+
+        $user = auth()->user();
+        if (in_array($user->role, ['unit', 'pic'], true)) {
+            abort_if($user->department_id === null, 403, 'Akun unit kerja Anda belum terhubung dengan departemen.');
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'partner_id' => ['required', 'exists:partners,id'],
-            'department_id' => ['required', 'exists:departments,id'],
+            'partner_id' => ['required', Rule::exists('partners', 'id')->whereNull('deleted_at')],
+            'department_id' => ['required', Rule::exists('departments', 'id')->whereNull('deleted_at')],
             'category' => ['required', 'string', 'max:100'],
             'scope' => ['required', 'string'],
             'planned_duration_months' => ['required', 'integer', 'min:1', 'max:120'],
@@ -150,7 +196,11 @@ class AgreementProcessController extends Controller
             'scope.required' => 'Ruang lingkup awal kerja sama wajib diisi.',
         ]);
 
-        $agreement = AgreementStageService::createAgreement($validated, auth()->user());
+        if (in_array($user->role, ['unit', 'pic'], true)) {
+            $validated['department_id'] = $user->department_id;
+        }
+
+        $agreement = AgreementStageService::createAgreement($validated, $user);
 
         return redirect()->route('agreements.show', $agreement)
             ->with('success', "Usulan MoU {$agreement->reference_no} berhasil diinisiasi. Checklist persyaratan telah disiapkan otomatis.");
@@ -161,6 +211,8 @@ class AgreementProcessController extends Controller
      */
     public function show(Agreement $agreement): View
     {
+        $this->authorize('view', $agreement);
+
         $agreement->load([
             'partner',
             'department',
@@ -186,10 +238,13 @@ class AgreementProcessController extends Controller
      */
     public function advance(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('advance', $agreement);
+
         $notes = $request->input('notes');
 
         try {
             AgreementStageService::advanceStage($agreement, auth()->user(), $notes);
+
             return back()->with('success', "MoU berhasil dimajukan ke {$agreement->stage_name}.");
         } catch (Exception $e) {
             return back()->with('error', "Gagal memajukan tahap: {$e->getMessage()}");
@@ -202,6 +257,8 @@ class AgreementProcessController extends Controller
      */
     public function rollback(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('rollback', $agreement);
+
         $request->validate([
             'reason' => ['required', 'string', 'min:5'],
         ], [
@@ -211,6 +268,7 @@ class AgreementProcessController extends Controller
 
         try {
             AgreementStageService::rollbackStage($agreement, auth()->user(), $request->input('reason'));
+
             return back()->with('success', "MoU berhasil dikembalikan ke {$agreement->stage_name}. Alasan telah dicatat di riwayat.");
         } catch (Exception $e) {
             return back()->with('error', "Gagal mengembalikan tahap: {$e->getMessage()}");
@@ -222,13 +280,15 @@ class AgreementProcessController extends Controller
      */
     public function complete(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('complete', $agreement);
+
         $validated = $request->validate([
             'official_no' => ['required', 'string', 'max:100'],
             'partner_official_no' => ['nullable', 'string', 'max:100'],
             'signed_date' => ['required', 'date'],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-            'planned_duration_months' => ['nullable', 'integer', 'in:12,24,36,48,60'],
+            'planned_duration_months' => ['nullable', 'integer', 'min:1', 'max:120'],
             'is_auto_renewal' => ['nullable', 'boolean'],
             'notice_period_days' => ['nullable', 'integer', 'min:7', 'max:180'],
             'signed_file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'], // max 10MB PDF
@@ -259,6 +319,8 @@ class AgreementProcessController extends Controller
      */
     public function cancel(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('cancel', $agreement);
+
         $request->validate([
             'cancel_reason' => ['required', 'string', 'min:5'],
         ], [
@@ -267,6 +329,7 @@ class AgreementProcessController extends Controller
 
         try {
             AgreementStageService::cancelAgreement($agreement, $request->input('cancel_reason'), auth()->user());
+
             return back()->with('warning', 'MoU telah resmi dibatalkan.');
         } catch (Exception $e) {
             return back()->with('error', "Gagal membatalkan: {$e->getMessage()}");
@@ -278,8 +341,11 @@ class AgreementProcessController extends Controller
      */
     public function reopen(Agreement $agreement): RedirectResponse
     {
+        $this->authorize('reopen', $agreement);
+
         try {
             AgreementStageService::reopenAgreement($agreement, auth()->user());
+
             return back()->with('success', 'MoU berhasil dibuka kembali untuk melanjutkan proses kerja sama.');
         } catch (Exception $e) {
             return back()->with('error', "Gagal membuka kembali: {$e->getMessage()}");
@@ -291,11 +357,13 @@ class AgreementProcessController extends Controller
      */
     public function toggleRequirement(Request $request, Agreement $agreement, AgreementRequirement $requirement): RedirectResponse
     {
+        $this->authorize('toggleRequirement', $agreement);
+
         if ($requirement->agreement_id !== $agreement->id) {
             abort(404);
         }
 
-        $isFulfilled = !$requirement->is_fulfilled;
+        $isFulfilled = ! $requirement->is_fulfilled;
 
         $requirement->update([
             'is_fulfilled' => $isFulfilled,
@@ -312,55 +380,12 @@ class AgreementProcessController extends Controller
     }
 
     /**
-     * Unggah berkas dokumen ke dalam MoU.
-     */
-    public function uploadDocument(Request $request, Agreement $agreement): RedirectResponse
-    {
-        $request->validate([
-            'category' => ['required', 'in:persyaratan,draft_awal,draft_akhir,signed_mou,lainnya'],
-            'title' => ['required', 'string', 'max:255'],
-            'file' => ['required', 'file', 'mimes:pdf,docx', 'max:10240'], // max 10MB
-        ], [
-            'file.required' => 'Pilih berkas yang akan diunggah.',
-            'file.mimes' => 'Format file yang diizinkan hanya PDF atau DOCX.',
-            'file.max' => 'Ukuran berkas maksimal adalah 10 MB.',
-        ]);
-
-        $uploadedFile = $request->file('file');
-        $dir = "agreements/{$agreement->id}";
-        $path = $uploadedFile->store($dir, 'local');
-
-        // Hitung versi berkas jika kategori sudah ada sebelumnya
-        $currentMaxVersion = $agreement->documents()
-            ->where('category', $request->input('category'))
-            ->max('version') ?? 0;
-
-        $doc = AgreementDocument::create([
-            'agreement_id' => $agreement->id,
-            'category' => $request->input('category'),
-            'title' => $request->input('title'),
-            'file_path' => $path,
-            'file_name' => $uploadedFile->getClientOriginalName(),
-            'file_size' => $uploadedFile->getSize(),
-            'mime_type' => $uploadedFile->getMimeType(),
-            'version' => $currentMaxVersion + 1,
-            'uploaded_by_id' => auth()->id(),
-        ]);
-
-        ActivityLog::log('document.uploaded', $agreement, [
-            'doc_id' => $doc->id,
-            'title' => $doc->title,
-            'category' => $doc->category,
-        ]);
-
-        return back()->with('success', "Berkas '{$doc->title}' (Versi {$doc->version}) berhasil diunggah.");
-    }
-
-    /**
      * Tambah komentar diskusi internal pada MoU.
      */
     public function storeComment(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('view', $agreement);
+
         $request->validate([
             'comment_text' => ['required', 'string', 'min:2'],
         ], [
@@ -383,6 +408,8 @@ class AgreementProcessController extends Controller
      */
     public function regenerateMagicLink(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('manageMagicLink', $agreement);
+
         $days = (int) $request->input('valid_days', 14);
         if ($days < 1 || $days > 90) {
             $days = 14;

@@ -124,6 +124,9 @@
                                     @if($item->partner_official_no)
                                         <span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" title="No. Resmi Mitra">Mitra: {{ $item->partner_official_no }}</span>
                                     @endif
+                                    @if($item->renewal_of_id)
+                                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 border border-purple-200" title="Usulan Perpanjangan dari MoU sebelumnya">Perpanjangan</span>
+                                    @endif
                                 </div>
                                 <span class="text-[10px] shrink-0 {{ $isStalled ? 'text-rose-600 font-bold' : 'text-slate-400' }}">
                                     {{ $daysInStage }}h
@@ -218,6 +221,11 @@
                                 @if($item->partner_official_no)
                                     <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
                                         Mitra: {{ $item->partner_official_no }}
+                                    </span>
+                                @endif
+                                @if($item->renewal_of_id)
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200" title="Usulan Perpanjangan dari MoU sebelumnya">
+                                        Perpanjangan
                                     </span>
                                 @endif
                             </div>

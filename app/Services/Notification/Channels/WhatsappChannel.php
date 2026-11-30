@@ -2,12 +2,15 @@
 
 namespace App\Services\Notification\Channels;
 
+use App\Http\Controllers\SettingController;
 use App\Models\Agreement;
 use App\Models\User;
 use App\Services\Notification\NotificationChannelInterface;
-use Exception;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class WhatsappChannel implements NotificationChannelInterface
 {
@@ -30,19 +33,38 @@ class WhatsappChannel implements NotificationChannelInterface
 
         $formattedText = "*[SI TALA — RSD Sidawangi]*\n*{$subject}*\n\n{$message}\n\n_Pesan otomatis dikirim oleh SI TALA RSD Sidawangi._";
 
-        $waToken = env('WHATSAPP_API_TOKEN');
-        $waEndpoint = env('WHATSAPP_API_ENDPOINT', 'https://api.fonnte.com/send');
+        $dbToken = $this->resolveStoredSecret(\App\Models\Setting::get('whatsapp_api_token'));
+        if (!empty($dbToken) && str_starts_with($dbToken, 'http')) {
+            $dbToken = null; // Abaikan jika ter-paste URL di kolom token
+        }
+
+        $waToken = $dbToken ?: config('services.whatsapp.api_token');
+
+        $dbEndpoint = \App\Models\Setting::get('whatsapp_gateway_url');
+        $waEndpoint = (!empty($dbEndpoint) && str_starts_with($dbEndpoint, 'https://'))
+            ? $dbEndpoint
+            : config('services.whatsapp.gateway_url', 'https://api.fonnte.com/send');
 
         if (!empty($waToken)) {
+            if (! SettingController::isSafeExternalHttpsUrl((string) $waEndpoint)) {
+                return [
+                    'status' => 'failed',
+                    'recipient' => "WhatsApp: {$cleanPhone}",
+                    'error_message' => 'WA Gateway URL ditolak karena tidak memenuhi validasi HTTPS eksternal yang aman.',
+                ];
+            }
+
             try {
                 $response = Http::withHeaders([
                     'Authorization' => $waToken,
-                ])->timeout(5)->post($waEndpoint, [
+                ])->timeout(10)->post($waEndpoint, [
                     'target' => $cleanPhone,
                     'message' => $formattedText,
                 ]);
 
-                if ($response->successful()) {
+                $data = $response->json();
+
+                if ($response->successful() && ($data['status'] ?? true) !== false) {
                     return [
                         'status' => 'sent',
                         'recipient' => "WhatsApp: {$cleanPhone}",
@@ -50,12 +72,14 @@ class WhatsappChannel implements NotificationChannelInterface
                     ];
                 }
 
+                $errorReason = $data['reason'] ?? $data['message'] ?? ('HTTP ' . $response->status());
+
                 return [
                     'status' => 'failed',
                     'recipient' => "WhatsApp: {$cleanPhone}",
-                    'error_message' => 'WA Gateway Error: ' . $response->body(),
+                    'error_message' => 'WA Gateway Error: ' . $errorReason,
                 ];
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 return [
                     'status' => 'failed',
                     'recipient' => "WhatsApp: {$cleanPhone}",
@@ -64,7 +88,15 @@ class WhatsappChannel implements NotificationChannelInterface
             }
         }
 
-        // Mode simulasi aman (local / sandbox / testing)
+        if (! app()->environment(['local', 'testing'])) {
+            return [
+                'status' => 'failed',
+                'recipient' => "WhatsApp: {$cleanPhone}",
+                'error_message' => 'Token API WhatsApp Gateway belum dikonfigurasi pada lingkungan produksi.',
+            ];
+        }
+
+        // Mode simulasi aman (hanya local / testing)
         Log::info("WhatsApp notification simulated for phone {$cleanPhone}: {$subject}");
 
         return [
@@ -72,5 +104,18 @@ class WhatsappChannel implements NotificationChannelInterface
             'recipient' => "WhatsApp: {$cleanPhone}",
             'error_message' => null,
         ];
+    }
+
+    protected function resolveStoredSecret(?string $value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (DecryptException) {
+            return $value;
+        }
     }
 }

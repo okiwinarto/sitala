@@ -2,6 +2,14 @@
 
 Seluruh perubahan penting pada proyek **SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [v1.1.1] - 2026-11-30
+
+### Fixed
+- **Migrasi MySQL/MariaDB (`SQLSTATE[HY000] 1553`):** Menangani urutan pelepasan *foreign key* `agreement_id` sebelum mengubah index `reminders_unique_check` menjadi *unique index* pada `database/migrations/2026_11_26_000001_wave2_integrity_and_indexes.php`, serta menambahkan guard `Schema::hasIndex()` agar retry migrasi berjalan idempoten.
+
+### Changed
+- **Panduan Deploy Hostinger (`proc_open`):** Memperbarui `docs/HOSTINGER_SUBDOMAIN_DEPLOYMENT.md` agar menggunakan `composer install ... --no-scripts` + `php artisan package:discover --ansi` dan menjadwalkan perintah `tala:check-expiry` serta `tala:send-weekly-digest` langsung di Cron Jobs hPanel tanpa bergantung pada `proc_open`.
+
 ## [v1.1.0] - 2026-11-30
 
 ### Added

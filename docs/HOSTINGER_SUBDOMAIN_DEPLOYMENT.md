@@ -64,8 +64,10 @@ cd ~/apps/sitala
 Aset frontend Vite (`public/build/`) sudah dikompilasi dan ikut tersedia di repositori, sehingga Anda **tidak perlu** menjalankan `npm install` / `npm run build` di server Hostinger.
 
 ```bash
-composer install --no-dev --optimize-autoloader --no-interaction
+composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+php artisan package:discover --ansi
 ```
+> **Catatan Hostinger (`proc_open`):** Shared hosting Hostinger menonaktifkan `proc_open`, sehingga `--no-scripts` mencegah error pada hook penutup Composer lalu `package:discover` dijalankan langsung.
 
 ### D. Konfigurasi `.env` Produksi
 Salin `.env.example` menjadi `.env`:
@@ -171,13 +173,17 @@ SI TALA memiliki dua tugas latar belakang penting:
 1. **Scheduler (`schedule:run`)** untuk pengecekan otomatis MoU H-90/H-60/H-30 dan ringkasan mingguan.
 2. **Queue Worker (`queue:work`)** untuk mengirim notifikasi Email, Telegram, dan WhatsApp secara asinkron.
 
-Di **hPanel → Advanced → Cron Jobs**, tambahkan dua cron job berikut dengan tipe **Custom** (ganti `u123456789` dan path `php` sesuai server Anda):
+Di **hPanel → Advanced → Cron Jobs**, tambahkan cron job berikut dengan tipe **Custom** (ganti `u123456789` dan path `php` sesuai server Anda). Karena Hostinger menonaktifkan `proc_open`, jalankan masing-masing perintah Artisan langsung tanpa `schedule:run`:
 
-1. **Laravel Scheduler (setiap menit `* * * * *`):**
+1. **Pemeriksaan Kedaluwarsa Harian (setiap hari pukul `07:00` → `0 7 * * *`):**
    ```bash
-   /usr/bin/php /home/u123456789/apps/sitala/artisan schedule:run >> /dev/null 2>&1
+   /usr/bin/php /home/u123456789/apps/sitala/artisan tala:check-expiry >> /dev/null 2>&1
    ```
-2. **Queue Worker Shared-Hosting Safe (setiap menit `* * * * *`):**
+2. **Ringkasan Mingguan (setiap Senin pukul `08:00` → `0 8 * * 1`):**
+   ```bash
+   /usr/bin/php /home/u123456789/apps/sitala/artisan tala:send-weekly-digest >> /dev/null 2>&1
+   ```
+3. **Queue Worker Shared-Hosting Safe (setiap menit `* * * * *`):**
    ```bash
    /usr/bin/php /home/u123456789/apps/sitala/artisan queue:work database --stop-when-empty --tries=3 --backoff=10 >> /dev/null 2>&1
    ```
@@ -194,7 +200,8 @@ Setiap kali ada pembaruan kode yang sudah di-push ke `master` di GitHub, cukup j
 cd ~/apps/sitala
 php artisan down
 git pull origin master
-composer install --no-dev --optimize-autoloader --no-interaction
+composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+php artisan package:discover --ansi
 php artisan migrate --force
 php artisan optimize:clear
 php artisan optimize

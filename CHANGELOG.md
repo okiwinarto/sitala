@@ -2,6 +2,14 @@
 
 Seluruh perubahan penting pada proyek **SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [v1.1.3] - 2026-12-01
+
+### Changed
+- **Standarisasi Teks & Tautan Login Notifikasi:** Menambahkan `NotificationService::appDisplayHost()` dan `NotificationService::loginActionText()` serta menerapkannya ke seluruh pesan notifikasi (`SendWeeklyDigestCommand`, `CheckAgreementExpiryCommand`, `AgreementStageService::dispatchStageNotification`, dan `ProfileController::testChannel`) agar seragam mencantumkan ajakan login ke `Aplikasi SITALA di sitala.okiwinarto.com` dan tidak pernah menampilkan `http://localhost:8000`.
+
+### Fixed
+- **Pembersihan Redaksi Notifikasi:** Memperbaiki sisa label `RSUD` menjadi `RSD Sidawangi` serta menghapus tanda asterisk markdown mentah pada notifikasi batas sanggah *auto-renewal* di `CheckAgreementExpiryCommand` dan catatan tahap selesai di `AgreementStageService`.
+
 ## [v1.1.2] - 2026-12-01
 
 ### Added

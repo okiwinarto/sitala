@@ -444,7 +444,7 @@ class AgreementStageService
                     'stage_entered_at' => now(),
                 ]);
 
-                $noDescription = "No. RSUD: {$data['official_no']}".(! empty($data['partner_official_no']) ? " / No. Mitra: {$data['partner_official_no']}" : '');
+                $noDescription = "No. RSD Sidawangi: {$data['official_no']}".(! empty($data['partner_official_no']) ? " / No. Mitra: {$data['partner_official_no']}" : '');
 
                 AgreementStageLog::create([
                     'agreement_id' => $agreement->id,
@@ -465,7 +465,7 @@ class AgreementStageService
                 self::dispatchStageNotification(
                     $agreement,
                     "[MoU Resmi Aktif] {$agreement->official_no}",
-                    "MoU '{$agreement->title}' telah selesai ditandatangani (No. RSUD: {$agreement->official_no}) dan resmi aktif hingga {$endDate->translatedFormat('d F Y')}.",
+                    "MoU '{$agreement->title}' telah selesai ditandatangani (No. Resmi RSD Sidawangi: {$agreement->official_no}) dan resmi aktif hingga {$endDate->translatedFormat('d F Y')}.",
                     ['humas', 'legal'],
                     true,
                     $actor->id
@@ -753,12 +753,16 @@ class AgreementStageService
                 }
             }
 
+            $fullMessage = str_contains($message, 'Silakan login ke Aplikasi SITALA')
+                ? $message
+                : rtrim($message)."\n\n".NotificationService::loginActionText();
+
             $notificationService = app(NotificationService::class);
             foreach ($recipients as $user) {
                 if ($excludeUserId !== null && (int) $user->id === (int) $excludeUserId) {
                     continue;
                 }
-                $notificationService->send($user, $subject, $message, $freshAgreement);
+                $notificationService->send($user, $subject, $fullMessage, $freshAgreement);
             }
         });
     }

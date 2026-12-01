@@ -27,6 +27,29 @@ class NotificationService
     }
 
     /**
+     * Dapatkan host aplikasi produksi untuk ditampilkan di pesan notifikasi (cegah localhost).
+     */
+    public static function appDisplayHost(): string
+    {
+        $appUrl = (string) config('app.url', '');
+        $host = parse_url($appUrl, PHP_URL_HOST);
+
+        if (! is_string($host) || $host === '' || in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true)) {
+            return 'sitala.okiwinarto.com';
+        }
+
+        return $host;
+    }
+
+    /**
+     * Teks ajakan login standar untuk seluruh notifikasi SI TALA.
+     */
+    public static function loginActionText(): string
+    {
+        return 'Silakan login ke Aplikasi SITALA di '.self::appDisplayHost().' untuk tindakan selengkapnya.';
+    }
+
+    /**
      * Kirim notifikasi ke seorang pengguna melalui seluruh kanal aktif pilihannya.
      * Kanal eksternal dikirim secara asinkron melalui Database Queue Worker (kecuali $sync = true).
      */

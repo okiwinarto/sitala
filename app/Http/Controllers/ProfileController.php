@@ -118,7 +118,7 @@ class ProfileController extends Controller
         }
 
         $subject = '[UJI COBA NOTIFIKASI] SI TALA RSD Sidawangi';
-        $message = "Halo {$user->name}, ini adalah pesan uji coba kanal {$channel} dari SI TALA RSD Sidawangi. Sistem notifikasi Anda siap berfungsi.";
+        $message = "Halo {$user->name}, ini adalah pesan uji coba kanal {$channel} dari Aplikasi SITALA RSD Sidawangi (".NotificationService::appDisplayHost()."). Sistem notifikasi Anda siap berfungsi.";
 
         $results = $notificationService->send($user, $subject, $message, null, [$channel], true);
         $log = $results[$channel] ?? null;

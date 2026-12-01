@@ -272,4 +272,23 @@ class NotificationEngineAndSchedulerTest extends TestCase
         // Status should now be updated to sent (simulated fallback adapter returns sent)
         $this->assertEquals('sent', $log->fresh()->status);
     }
+
+    public function test_weekly_digest_and_notification_cta_never_leak_localhost_and_use_sitala_domain(): void
+    {
+        config(['app.url' => 'http://localhost:8000']);
+        $this->assertEquals('sitala.okiwinarto.com', NotificationService::appDisplayHost());
+
+        $this->artisan('tala:send-weekly-digest')->assertExitCode(0);
+
+        $digestLog = NotificationLog::where('subject', 'like', '%Ringkasan Mingguan SI TALA%')->first();
+        $this->assertNotNull($digestLog);
+        $this->assertStringContainsString(
+            'Silakan login ke Aplikasi SITALA di sitala.okiwinarto.com untuk tindakan selengkapnya.',
+            $digestLog->message
+        );
+        $this->assertStringNotContainsString('localhost:8000', $digestLog->message);
+
+        config(['app.url' => 'https://portal.rsdsidawangi.id']);
+        $this->assertEquals('portal.rsdsidawangi.id', NotificationService::appDisplayHost());
+    }
 }

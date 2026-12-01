@@ -76,8 +76,7 @@ class SendWeeklyDigestCommand extends Command
             $digestMessage .= "\n";
         }
 
-        $appUrl = rtrim((string) config('app.url', 'https://sitala.rsudsidawangi.id'), '/');
-        $digestMessage .= "Silakan login ke {$appUrl} untuk tindakan selengkapnya.";
+        $digestMessage .= NotificationService::loginActionText();
 
         // Kirimkan ke Pimpinan & Humas
         $recipients = User::active()->whereIn('role', ['pimpinan', 'direktur', 'humas'])->get();

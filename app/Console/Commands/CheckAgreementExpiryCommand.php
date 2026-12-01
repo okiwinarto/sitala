@@ -95,6 +95,7 @@ class CheckAgreementExpiryCommand extends Command
                 $message = $agr->is_auto_renewal
                     ? "Perjanjian kerja sama '{$agr->title}' bersama mitra {$agr->partner?->name} memiliki klausul Auto-Renewal dan telah melewati tanggal berakhir ({$agr->end_date->translatedFormat('d F Y')}). Harap konfirmasi perpanjangan atau arsipkan dokumen."
                     : "Perjanjian kerja sama '{$agr->title}' bersama mitra {$agr->partner?->name} telah melewati batas masa berlaku ({$agr->end_date->translatedFormat('d F Y')}) dan statusnya otomatis diperbarui menjadi Kedaluwarsa.";
+                $message .= "\n\n".NotificationService::loginActionText();
 
                 $recipients = $this->getRecipientsForAgreement($agr, true, true);
                 foreach ($recipients as $user) {
@@ -143,7 +144,7 @@ class CheckAgreementExpiryCommand extends Command
 
                         $urgencyText = $daysLeft === 0 ? 'HARI INI adalah batas akhir' : "tersisa {$daysLeft} hari lagi";
                         $subject = "[PENGINGAT H-{$threshold}] MoU Segera Berakhir: {$agr->official_no}";
-                        $message = "Perhatian: Naskah kerja sama '{$agr->title}' bersama mitra {$agr->partner?->name} akan segera berakhir pada {$agr->end_date->translatedFormat('d F Y')} ({$urgencyText}). Segera lakukan koordinasi dan evaluasi perpanjangan bila diperlukan.";
+                        $message = "Perhatian: Naskah kerja sama '{$agr->title}' bersama mitra {$agr->partner?->name} akan segera berakhir pada {$agr->end_date->translatedFormat('d F Y')} ({$urgencyText}). Segera lakukan koordinasi dan evaluasi perpanjangan bila diperlukan.\n\n".NotificationService::loginActionText();
 
                         $includePimpinan = ($threshold <= 30);
                         $recipients = $this->getRecipientsForAgreement($agr, $includePimpinan, true);
@@ -204,7 +205,7 @@ class CheckAgreementExpiryCommand extends Command
                             : 'terlewat '.abs($daysUntilNotice).' hari';
 
                         $subject = "[Batas Sanggah Auto-Renewal] MoU {$agr->official_no}";
-                        $message = "Pemberitahuan Batas Waktu: Masa sanggah perpanjangan otomatis (*notice period* {$agr->notice_period_days} hari) untuk MoU '{$agr->title}' jatuh tempo pada {$noticeDate->translatedFormat('d F Y')} ({$daysInfo}). Bila RSUD bermaksud tidak memperpanjang, surat keberatan resmi harus diajukan sebelum tanggal tersebut.";
+                        $message = "Pemberitahuan Batas Waktu: Masa sanggah perpanjangan otomatis (notice period {$agr->notice_period_days} hari) untuk MoU '{$agr->title}' jatuh tempo pada {$noticeDate->translatedFormat('d F Y')} ({$daysInfo}). Bila RSD Sidawangi bermaksud tidak memperpanjang, surat keberatan resmi harus diajukan sebelum tanggal tersebut.\n\n".NotificationService::loginActionText();
 
                         $recipients = $this->getRecipientsForAgreement($agr, true, true);
                         foreach ($recipients as $user) {
@@ -253,7 +254,7 @@ class CheckAgreementExpiryCommand extends Command
                     );
 
                     $subject = "[Peringatan Proses Tertahan] MoU Macet {$stalledWarningDays} Hari di {$agr->stage_name}";
-                    $message = "Usulan kerja sama '{$agr->title}' (No. Reg: {$agr->reference_no}) telah tertahan selama {$daysInStage} hari pada {$agr->stage_name} tanpa ada pergerakan tahapan. Harap segera diperiksa dan ditindaklanjuti.";
+                    $message = "Usulan kerja sama '{$agr->title}' (No. Reg: {$agr->reference_no}) telah tertahan selama {$daysInStage} hari pada {$agr->stage_name} tanpa ada pergerakan tahapan. Harap segera diperiksa dan ditindaklanjuti.\n\n".NotificationService::loginActionText();
 
                     $recipients = $this->getRecipientsForAgreement($agr, false, in_array($agr->stage, ['3', '4'], true));
                     foreach ($recipients as $user) {
@@ -284,7 +285,7 @@ class CheckAgreementExpiryCommand extends Command
                     );
 
                     $subject = "🚨 [ESKALASI PIMPINAN] MoU Tertahan Lebih Dari {$stalledEscalationDays} Hari ({$agr->reference_no})";
-                    $message = "ESKALASI PIMPINAN: Usulan MoU '{$agr->title}' bersama mitra {$agr->partner?->name} telah tertahan selama {$daysInStage} hari pada {$agr->stage_name}. Proses ini membutuhkan atensi dan arahan dari Pimpinan RSD Sidawangi.";
+                    $message = "ESKALASI PIMPINAN: Usulan MoU '{$agr->title}' bersama mitra {$agr->partner?->name} telah tertahan selama {$daysInStage} hari pada {$agr->stage_name}. Proses ini membutuhkan atensi dan arahan dari Pimpinan RSD Sidawangi.\n\n".NotificationService::loginActionText();
 
                     $recipients = $this->getRecipientsForAgreement($agr, true, in_array($agr->stage, ['3', '4'], true));
                     foreach ($recipients as $user) {

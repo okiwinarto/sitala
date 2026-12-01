@@ -2,6 +2,11 @@
 
 Seluruh perubahan penting pada proyek **SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [v1.1.2] - 2026-12-01
+
+### Added
+- **Favicon Kustom SI TALA:** Penambahan paket ikon tab browser bertema teal-dokumen (`public/favicon.svg`, `public/favicon-32x32.png`, `public/apple-touch-icon.png`, dan `public/favicon.ico`) serta tag `<link rel="icon">` dan `meta[name="theme-color"]` pada seluruh tata letak halaman (`layouts/app.blade.php`, `layouts/guest.blade.php`, `portal/expired.blade.php`, dan `portal/mitra_upload.blade.php`).
+
 ## [v1.1.1] - 2026-11-30
 
 ### Fixed

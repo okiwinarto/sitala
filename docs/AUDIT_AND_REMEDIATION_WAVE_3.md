@@ -1,6 +1,6 @@
 # Dokumentasi Audit & Perbaikan Antrean, Scheduler, Impor & Laporan — Gelombang 3
 
-**Aplikasi:** SI TALA (Sistem Informasi Tindak Lanjut Kerja Sama — RSD Sidawangi)  
+**Aplikasi:** SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)  
 **Tanggal Eksekusi:** 26 November 2026  
 **Status:** Gelombang 3 Selesai & Terverifikasi  
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'SI TALA RSD Sidawangi') }} - @yield('title', 'Sistem Informasi Tindak Lanjut Kerja Sama')</title>
+    <title>{{ config('app.name', 'SI TALA RSD Sidawangi') }} - @yield('title', 'Sistem Informasi Tata Kelola Kerja Sama')</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=1">
@@ -211,7 +211,7 @@
                     </button>
                     <div>
                         <h1 class="text-lg font-bold text-slate-900 leading-tight">@yield('page-title', 'Dashboard')</h1>
-                        <p class="text-xs text-slate-500 hidden sm:block">@yield('page-subtitle', 'Sistem Informasi Tindak Lanjut Kerja Sama RSD Sidawangi')</p>
+                        <p class="text-xs text-slate-500 hidden sm:block">@yield('page-subtitle', 'Sistem Informasi Tata Kelola Kerja Sama RSD Sidawangi')</p>
                     </div>
                 </div>
 

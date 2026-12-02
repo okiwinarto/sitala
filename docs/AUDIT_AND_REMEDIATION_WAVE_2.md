@@ -1,6 +1,6 @@
 # Dokumentasi Audit & Perbaikan Workflow dan Integritas Data — Gelombang 2
 
-**Aplikasi:** SI TALA (Sistem Informasi Tindak Lanjut Kerja Sama — RSD Sidawangi)  
+**Aplikasi:** SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)  
 **Tanggal Eksekusi:** 26 November 2026  
 **Status:** Gelombang 2 Selesai & Terverifikasi  
 

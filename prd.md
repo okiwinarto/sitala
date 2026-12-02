@@ -1,4 +1,4 @@
-# PRD: SI TALA — Sistem Informasi Tindak Lanjut Kerja Sama
+# PRD: SI TALA — Sistem Informasi Tata Kelola Kerja Sama
 **Instansi:** RSD Sidawangi · **Fase:** 1 (Manajemen MoU) · **Versi:** 1.1 (Diperkaya Kebutuhan Operasional RSUD) · **Tanggal:** 28 September 2026
 
 | Peran Dokumen | Nama |

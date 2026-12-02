@@ -343,7 +343,7 @@
         <tr>
             <td style="width: 60%; vertical-align: bottom;">
                 <div class="system-note">
-                    Dokumen ini di-generate secara elektronik melalui Sistem Informasi Tindak Lanjut Kerja Sama (SI TALA) RSD Sidawangi.<br>
+                    Dokumen ini di-generate secara elektronik melalui Sistem Informasi Tata Kelola Kerja Sama (SI TALA) RSD Sidawangi.<br>
                     ID Cetak: TALA-REP-{{ strtoupper(substr(md5(now()), 0, 8)) }} · Waktu: {{ now()->toIso8601String() }}
                 </div>
             </td>

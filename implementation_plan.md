@@ -1,4 +1,4 @@
-# Rencana Implementasi: SI TALA — Sistem Informasi Tindak Lanjut Kerja Sama
+# Rencana Implementasi: SI TALA — Sistem Informasi Tata Kelola Kerja Sama
 **Instansi:** RSD Sidawangi · **Fokus:** Fase 1 (Manajemen MoU) · **Versi:** 1.0 · **Tanggal:** 28 September 2026
 
 Rencana implementasi ini dirancang secara sistematis ke dalam **8 Tahap Pengembangan** yang terstruktur, bertahap, dan dapat diuji secara mandiri pada setiap tahapannya, selaras dengan dokumen [prd.md](file:///c:/laragon/www/sitala/prd.md) (Versi 1.1).

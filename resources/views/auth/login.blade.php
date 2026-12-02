@@ -15,7 +15,7 @@
             <span>RSD Sidawangi</span>
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">SI TALA</h2>
-        <p class="text-xs text-slate-500 mt-1">Sistem Informasi Tindak Lanjut Kerja Sama</p>
+        <p class="text-xs text-slate-500 mt-1">Sistem Informasi Tata Kelola Kerja Sama</p>
     </div>
 
     <!-- Login Form -->

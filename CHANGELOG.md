@@ -2,6 +2,11 @@
 
 Seluruh perubahan penting pada proyek **SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [v1.1.5] - 2026-12-02
+
+### Changed
+- **Standarisasi Kepanjangan Nama Aplikasi:** Mengganti seluruh penulisan kepanjangan `Sistem Informasi Tindak Lanjut Kerja Sama` menjadi **Sistem Informasi Tata Kelola Kerja Sama** pada tampilan web (`layouts/app.blade.php`, `auth/login.blade.php`, `dashboard.blade.php`), footer laporan PDF (`reports/pdf.blade.php`), serta dokumentasi proyek (`prd.md`, `implementation_plan.md`, `docs/AUDIT_AND_REMEDIATION_WAVE_1..4.md`).
+
 ## [v1.1.4] - 2026-12-02
 
 ### Changed

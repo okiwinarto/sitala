@@ -1,6 +1,6 @@
 # Dokumentasi Audit & Perbaikan UI/UX, Hygiene & Ringkasan Akhir — Gelombang 4
 
-**Aplikasi:** SI TALA (Sistem Informasi Tindak Lanjut Kerja Sama — RSD Sidawangi)  
+**Aplikasi:** SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)  
 **Tanggal Eksekusi:** 26 November 2026  
 **Status:** Seluruh Gelombang (1–4) Selesai  
 

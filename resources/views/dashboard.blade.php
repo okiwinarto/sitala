@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard Eksekutif Kemitraan - SI TALA')
 @section('page-title', 'Dashboard Eksekutif')
-@section('page-subtitle', 'Sistem Informasi Tindak Lanjut Kerja Sama & Pemantauan Masa Berlaku RSD Sidawangi')
+@section('page-subtitle', 'Sistem Informasi Tata Kelola Kerja Sama & Pemantauan Masa Berlaku RSD Sidawangi')
 
 @section('content')
 <div class="space-y-8 pb-12">

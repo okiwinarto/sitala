@@ -1,6 +1,6 @@
 # Dokumentasi Audit & Perbaikan Keamanan SI TALA — Gelombang 1
 
-**Aplikasi:** SI TALA (Sistem Informasi Tindak Lanjut Kerja Sama — RSD Sidawangi)  
+**Aplikasi:** SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)  
 **Tanggal Eksekusi:** 26 November 2026  
 **Status:** Gelombang 1 Selesai & Terverifikasi  
 

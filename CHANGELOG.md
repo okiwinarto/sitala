@@ -2,6 +2,11 @@
 
 Seluruh perubahan penting pada proyek **SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [v1.1.4] - 2026-12-02
+
+### Changed
+- **Penerima Notifikasi Perpindahan Tahap:** Menyesuaikan `AgreementStageService` (inisiasi MoU, lanjut tahap, pengembalian tahap, dan penyelesaian TTD resmi) agar pengguna pelaku aksi tidak lagi dikecualikan dan tetap menerima notifikasi bersama seluruh staf lain pada peran tujuan.
+
 ## [v1.1.3] - 2026-12-01
 
 ### Changed

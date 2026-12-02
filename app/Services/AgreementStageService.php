@@ -158,8 +158,7 @@ class AgreementStageService
                         "[MoU Baru Ditugaskan] {$agreement->reference_no}",
                         "Usulan kerja sama baru '{$agreement->title}' telah diinisiasi oleh {$creator->name} pada Tahap 1 (Penjajakan Awal).",
                         ['humas'],
-                        true,
-                        $creator->id
+                        true
                     );
 
                     return $agreement;
@@ -305,8 +304,7 @@ class AgreementStageService
                 "[Perpindahan Tahap] MoU {$agreement->reference_no} ke {$nextStageName}",
                 "MoU '{$agreement->title}' telah dimajukan oleh {$actor->name} ke {$nextStageName} dan menunggu tindak lanjut Anda.",
                 $targetRoles,
-                true,
-                $actor->id
+                true
             );
 
             return $agreement;
@@ -373,8 +371,7 @@ class AgreementStageService
                 "[Tahap Dikembalikan] MoU {$agreement->reference_no} ke {$prevStageName}",
                 "MoU '{$agreement->title}' dikembalikan oleh {$actor->name} ke {$prevStageName}. Alasan: {$reason}",
                 $targetRoles,
-                true,
-                $actor->id
+                true
             );
 
             return $agreement;
@@ -467,8 +464,7 @@ class AgreementStageService
                     "[MoU Resmi Aktif] {$agreement->official_no}",
                     "MoU '{$agreement->title}' telah selesai ditandatangani (No. Resmi RSD Sidawangi: {$agreement->official_no}) dan resmi aktif hingga {$endDate->translatedFormat('d F Y')}.",
                     ['humas', 'legal'],
-                    true,
-                    $actor->id
+                    true
                 );
 
                 // Jika dokumen ini adalah perpanjangan dari MoU sebelumnya, update MoU lama menjadi kedaluwarsa resmi (telah digantikan)

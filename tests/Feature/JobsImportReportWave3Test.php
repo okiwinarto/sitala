@@ -70,6 +70,15 @@ class JobsImportReportWave3Test extends TestCase
 
         // Advance Stage 1 -> 2 (Humas), then fulfill & advance 2 -> 3 (Legal)
         AgreementStageService::advanceStage($agreement, $humas);
+
+        // Pelaku aksi ($humas) juga ikut menerima notifikasi saat peran tujuannya adalah humas
+        $this->assertDatabaseHas('notification_logs', [
+            'user_id' => $humas->id,
+            'agreement_id' => $agreement->id,
+            'channel' => 'internal',
+            'subject' => "[Perpindahan Tahap] MoU {$agreement->reference_no} ke Pengumpulan Persyaratan",
+        ]);
+
         $agreement->requirements()->update(['is_fulfilled' => true]);
         AgreementStageService::advanceStage($agreement->fresh(), $humas);
 

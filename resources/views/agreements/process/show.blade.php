@@ -116,7 +116,7 @@
     <!-- Main 2-Column Cockpit Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- LEFT 2 COLS: TABS CONTENT -->
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 min-w-0 space-y-6">
             <!-- Navigation Tabs -->
             <div class="bg-white rounded-2xl p-1.5 border border-slate-200/80 shadow-xs flex items-center gap-1 overflow-x-auto">
                 <button @click="activeTab = 'summary'" :class="activeTab === 'summary' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
@@ -217,7 +217,7 @@
 
                             <!-- Metadata info box -->
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs text-xs">
-                                <div>
+                                <div class="min-w-0">
                                     <span class="text-[10px] uppercase font-bold text-teal-200/70 block">Nama Berkas Fisik</span>
                                     <p class="font-bold text-white mt-0.5 truncate" title="{{ $finalDoc->file_name }}">{{ $finalDoc->file_name }}</p>
                                     <span class="text-[10px] text-teal-300/80">{{ $finalDoc->formattedFileSize() }} · Format PDF</span>
@@ -227,7 +227,7 @@
                                     <p class="font-semibold text-white mt-0.5">{{ $finalDoc->created_at->translatedFormat('d M Y, H:i') }} WIB</p>
                                     <span class="text-[10px] text-teal-300/80">{{ $finalDoc->created_at->diffForHumans() }}</span>
                                 </div>
-                                <div>
+                                <div class="min-w-0">
                                     <span class="text-[10px] uppercase font-bold text-teal-200/70 block">Petugas Pengunggah</span>
                                     <p class="font-semibold text-white mt-0.5 truncate">{{ $finalDoc->uploader ? $finalDoc->uploader->name : 'Sistem Arsip' }}</p>
                                     <span class="text-[10px] text-teal-300/80">{{ $finalDoc->uploader ? ucfirst($finalDoc->uploader->role) : 'Otomatis' }}</span>
@@ -507,7 +507,7 @@
             </div>
 
             <!-- Tab 3: Dokumen & Upload -->
-            <div x-show="activeTab === 'documents'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+            <div x-show="activeTab === 'documents'" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5 overflow-hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                         <h4 class="font-bold text-base text-slate-900">Penyimpanan Berkas Digital Terpusat</h4>
@@ -530,8 +530,8 @@
 
                 <div class="divide-y divide-slate-100">
                     @forelse($agreement->documents as $doc)
-                        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group p-3 rounded-2xl transition-all {{ $doc->category === 'signed_mou' ? 'bg-emerald-50/50 border border-emerald-200/90 shadow-xs' : 'hover:bg-slate-50/50' }}">
-                            <div class="flex items-start sm:items-center gap-3">
+                        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 group p-3 rounded-2xl transition-all {{ $doc->category === 'signed_mou' ? 'bg-emerald-50/50 border border-emerald-200/90 shadow-xs' : 'hover:bg-slate-50/50' }}">
+                            <div class="flex items-start gap-3 min-w-0 flex-1">
                                 @if($doc->isPdf())
                                     <div class="w-10 h-10 rounded-xl {{ $doc->category === 'signed_mou' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 font-black' : 'bg-rose-50 text-rose-700 border border-rose-100 font-extrabold' }} flex items-center justify-center text-[11px] shrink-0">
                                         {{ $doc->category === 'signed_mou' ? 'SAH' : 'PDF' }}
@@ -546,9 +546,9 @@
                                     </div>
                                 @endif
 
-                                <div>
+                                <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <p class="text-sm font-bold text-slate-900">{{ $doc->title }}</p>
+                                        <p class="text-sm font-bold text-slate-900 break-words">{{ $doc->title }}</p>
                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                             v{{ $doc->version }}
                                         </span>
@@ -571,8 +571,8 @@
                                             {{ $doc->category_name }}
                                         </span>
                                     </div>
-                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
-                                        <span class="font-medium text-slate-600">{{ $doc->file_name }}</span>
+                                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 mt-1">
+                                        <span class="font-medium text-slate-600 break-all" title="{{ $doc->file_name }}">{{ $doc->file_name }}</span>
                                         <span>•</span>
                                         <span>{{ $doc->formattedFileSize() }}</span>
                                         <span>•</span>
@@ -585,18 +585,18 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0 self-end sm:self-center">
                                 @if($doc->isPdf())
                                     <button type="button" 
                                             @click="openPdfViewer('{{ addslashes($doc->title) }}', '{{ $doc->version }}', '{{ addslashes($doc->category_name) }}', '{{ $doc->formattedFileSize() }}', '{{ route('agreements.documents.preview', [$agreement, $doc]) }}', '{{ route('agreements.documents.download', [$agreement, $doc]) }}')"
-                                            class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-teal-200/80 cursor-pointer">
+                                            class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-teal-200/80 whitespace-nowrap cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                         <span>Pratinjau PDF</span>
                                     </button>
                                 @endif
 
                                 <a href="{{ route('agreements.documents.download', [$agreement, $doc]) }}" 
-                                   class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-slate-200"
+                                   class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-slate-200 whitespace-nowrap"
                                    title="Unduh berkas ke perangkat">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                     <span>Unduh</span>
@@ -636,9 +636,9 @@
 
                 <div class="space-y-3">
                     @forelse($agreement->pks as $pksItem)
-                        <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors">
-                            <div class="space-y-1">
-                                <div class="flex items-center gap-2">
+                        <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 hover:border-slate-300 transition-colors">
+                            <div class="space-y-1 min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-mono text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
                                         {{ $pksItem->pks_number }}
                                     </span>
@@ -646,7 +646,7 @@
                                         {{ $pksItem->status_label }}
                                     </span>
                                 </div>
-                                <h5 class="text-sm font-bold text-slate-900">{{ $pksItem->title }}</h5>
+                                <h5 class="text-sm font-bold text-slate-900 break-words">{{ $pksItem->title }}</h5>
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                                     <span>Unit: <strong>{{ $pksItem->department ? $pksItem->department->name : '-' }}</strong></span>
                                     <span>•</span>
@@ -843,7 +843,7 @@
         </div>
 
         <!-- RIGHT 1 COL: GATE ACTIONS PANEL -->
-        <div class="space-y-6">
+        <div class="min-w-0 space-y-6">
             <!-- Stage Status & Gate Card -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
                 <div>
@@ -989,11 +989,11 @@
 
                 @if($finalDoc)
                     <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                        <div class="flex items-center gap-2 text-xs">
+                        <div class="flex items-center gap-2 text-xs min-w-0">
                             <div class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center font-black text-[9px] shrink-0">
                                 PDF
                             </div>
-                            <span class="font-bold text-slate-800 truncate" title="{{ $finalDoc->file_name }}">{{ $finalDoc->file_name }}</span>
+                            <span class="font-bold text-slate-800 truncate min-w-0" title="{{ $finalDoc->file_name }}">{{ $finalDoc->file_name }}</span>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-slate-400">
                             <span>v{{ $finalDoc->version }} · {{ $finalDoc->formattedFileSize() }}</span>

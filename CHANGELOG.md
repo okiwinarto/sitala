@@ -2,6 +2,11 @@
 
 Seluruh perubahan penting pada proyek **SI TALA (Sistem Informasi Tata Kelola Kerja Sama — RSD Sidawangi)** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [v1.1.6] - 2026-12-04
+
+### Fixed
+- **Overflow Nama File Panjang pada Detail MoU (`show.blade.php`):** Menambahkan pembatas `min-w-0`, `flex-1`, `break-all`, `break-words`, dan `whitespace-nowrap` pada tata letak CSS Grid/Flexbox di bagian **Penyimpanan Berkas Digital Terpusat**, tab **PKS Turunan**, serta kartu **Naskah Final** (`resources/views/agreements/process/show.blade.php`), dan mengompilasi ulang aset produksi Vite (`public/build/`) agar nama berkas panjang terbungkus rapi dan tidak mendorong tombol **Pratinjau PDF** dan **Unduh** keluar area kartu.
+
 ## [v1.1.5] - 2026-12-02
 
 ### Changed
